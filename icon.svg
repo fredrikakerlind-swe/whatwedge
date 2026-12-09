@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#14532d"/><circle cx="256" cy="300" r="120" fill="#22c55e" opacity=".35"/><path d="M256 110v200" stroke="#fff" stroke-width="18" stroke-linecap="round"/><path d="M262 116l110 40-110 40z" fill="#facc15"/><circle cx="256" cy="330" r="26" fill="#fff"/><text x="256" y="455" font-family="system-ui,sans-serif" font-size="70" font-weight="800" fill="#fff" text-anchor="middle">WW</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#14532d"/>
+  <ellipse cx="262" cy="404" rx="178" ry="30" fill="#22c55e" opacity=".35"/>
+  <!-- Wedge-klubbhuvud: hosel som fortsättning på första W:ets vänstra streck -->
+  <path d="M146 206 L136 150 Q134 136 122 134 L82 128 Q62 125 62 146 L66 178 Q70 196 90 198 L130 204 Z" fill="#e5e7eb"/>
+  <path d="M84 146 L120 151 M85 162 L122 167 M87 178 L124 183" stroke="#9ca3af" stroke-width="5" stroke-linecap="round"/>
+  <!-- Flaggstång och flagga: fortsättning på andra W:ets högra streck -->
+  <line x1="408" y1="200" x2="423" y2="96" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+  <path d="M422 100 L470 120 L418 142 Z" fill="#facc15"/>
+  <!-- WW ihopsatt: nio punkter, mittentoppen delas av båda W -->
+  <polyline points="142,200 172,384 208,262 240,384 274,222 308,384 342,262 374,384 406,200"
+    fill="none" stroke="#fff" stroke-width="32" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

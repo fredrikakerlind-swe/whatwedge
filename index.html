@@ -6,10 +6,11 @@
 <meta name="theme-color" content="#14532d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>WedgeWise – wedge-matris</title>
+<meta name="apple-mobile-web-app-title" content="WhatWedge">
+<title>WhatWedge – wedge-matris</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
   :root{
     --bg:#0b1f14; --card:#12301f; --card2:#173b27; --line:#245236;
@@ -20,27 +21,31 @@
   html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
   body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   header{position:sticky;top:0;z-index:5;background:rgba(11,31,20,.92);backdrop-filter:blur(8px);display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
+  header img{width:32px;height:32px;border-radius:8px}
   header h1{font-size:20px;margin:0;flex:1;letter-spacing:.3px}
   header h1 span{color:var(--accent)}
   main{max-width:640px;margin:0 auto;padding:14px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:14px}
   .card h2{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
   .muted{color:var(--muted);font-size:14px}
+  .small-text{font-size:13px}
   .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .grow{flex:1}
-  button,.btn{font:inherit;border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:12px;padding:10px 14px;cursor:pointer}
+  .mt{margin-top:10px}
+  button{font:inherit;border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:12px;padding:10px 14px;cursor:pointer}
   button:active{transform:scale(.97)}
   button.primary{background:var(--accent);color:#1a1a1a;border-color:var(--accent);font-weight:700}
   button.small{padding:6px 10px;font-size:14px}
+  button:disabled{opacity:.4}
   .seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-  .seg button{flex:1;border:0;border-radius:0;background:transparent;padding:10px 4px;font-size:14px}
+  .seg button{flex:1;border:0;border-radius:0;background:transparent;padding:9px 4px;font-size:13px}
   .seg button.on{background:var(--accent);color:#1a1a1a;font-weight:700}
-  input[type=number],input[type=text]{font:inherit;background:#0c2417;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
-  input:focus{outline:2px solid var(--accent);outline-offset:1px}
-  label.field{display:block;font-size:13px;color:var(--muted)}
+  input[type=number],input[type=text],select{font:inherit;background:#0c2417;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
+  input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+  label.field{display:block;font-size:12px;color:var(--muted)}
   label.field input{margin-top:4px}
+  details summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 0}
 
-  /* Spela */
   .dist{display:flex;align-items:center;gap:10px}
   .dist input{font-size:48px;font-weight:800;text-align:center;padding:6px;height:76px}
   .dist button{width:64px;height:76px;font-size:28px;font-weight:700}
@@ -51,15 +56,16 @@
   .wind button.on{background:var(--accent);color:#1a1a1a;border-color:var(--accent)}
   .stepper{display:flex;align-items:center;gap:6px}
   .stepper button{width:40px;padding:8px 0}
-  .stepper output{min-width:64px;text-align:center;font-weight:700}
+  .stepper output{min-width:78px;text-align:center;font-weight:700}
   .playsas{display:flex;justify-content:space-between;align-items:baseline;background:var(--card2);border-radius:12px;padding:10px 12px;margin-top:10px}
   .playsas strong{font-size:26px;color:var(--accent)}
-  .opt{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--card2);margin-bottom:8px;border:2px solid transparent}
+  .opt{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--card2);margin-bottom:8px;border:2px solid transparent;cursor:pointer;width:100%;text-align:left}
   .opt.best{border-color:var(--accent)}
-  .opt .club{font-size:22px;font-weight:800;min-width:64px}
+  .opt .club{font-size:22px;font-weight:800;min-width:60px}
   .opt .club small{display:block;font-size:12px;color:var(--muted);font-weight:500}
   .opt .swing{flex:1}
-  .opt .swing b{display:block;font-size:17px}
+  .opt .swing b{display:block;font-size:16px}
+  .opt .swing .muted{font-size:12px}
   .clock{width:34px;height:34px;flex:none}
   .opt .carry{text-align:right}
   .opt .carry b{font-size:20px}
@@ -70,7 +76,6 @@
   .tag{font-size:11px;background:var(--accent);color:#1a1a1a;border-radius:6px;padding:1px 6px;font-weight:800;margin-left:6px;vertical-align:middle}
   .tip{border-left:4px solid var(--accent);background:rgba(250,204,21,.08);padding:10px 12px;border-radius:8px;font-size:14px;margin-top:8px}
 
-  /* Matris */
   table{width:100%;border-collapse:separate;border-spacing:4px}
   th{font-size:12px;color:var(--muted);font-weight:600;text-align:center}
   td{text-align:center;padding:10px 4px;border-radius:10px;background:var(--card2);font-weight:700;font-size:18px}
@@ -80,13 +85,12 @@
   td.est{font-style:italic;opacity:.75}
   td.hl{outline:2px solid var(--accent)}
 
-  /* Bagen */
   .wedge{border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px;background:var(--card2)}
   .wedge.off{opacity:.5}
   .wedge .head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
   .wedge .head input[type=text]{width:70px;font-weight:800}
   .wedge .head input[type=number]{width:72px}
-  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
   .switch{position:relative;width:48px;height:28px;flex:none}
   .switch input{opacity:0;width:0;height:0}
   .switch span{position:absolute;inset:0;background:#355;border-radius:20px;transition:.2s}
@@ -94,21 +98,38 @@
   .switch input:checked+span{background:var(--green)}
   .switch input:checked+span:before{transform:translateX(20px)}
 
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chip{background:var(--card2);border:1px solid var(--line);border-radius:20px;padding:4px 6px 4px 12px;font-weight:700;display:flex;align-items:center;gap:4px}
+  .chip button{border:0;background:transparent;padding:2px 6px;color:var(--muted)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;text-align:center}
+  .stats div{background:var(--card2);border-radius:10px;padding:8px}
+  .stats b{display:block;font-size:22px}
+  .log{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .log:last-child{border-bottom:0}
+
+  .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+  .sheet{background:var(--card);border-top-left-radius:20px;border-top-right-radius:20px;width:100%;max-width:640px;padding:18px 16px calc(18px + env(safe-area-inset-bottom));border:1px solid var(--line)}
+  .sheet h3{margin:0 0 6px}
+  .offs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
+  .offs button{padding:12px 2px;font-weight:700}
+  .offs .s{color:#93c5fd}.offs .l{color:#fca5a5}.offs .ok{background:rgba(34,197,94,.25)}
+  .compass{width:180px;height:180px;margin:10px auto;display:block}
+
   nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:rgba(11,31,20,.96);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:6}
-  nav button{flex:1;border:0;border-radius:0;background:transparent;padding:10px 0 8px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
-  nav button .i{font-size:22px}
+  nav button{flex:1;border:0;border-radius:0;background:transparent;padding:10px 0 8px;font-size:11px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+  nav button .i{font-size:21px}
   nav button.on{color:var(--accent)}
   .hidden{display:none!important}
   .help p,.help li{line-height:1.5;font-size:15px}
   .help h3{margin:18px 0 6px;font-size:17px}
-  .formula{font-family:ui-monospace,Menlo,monospace;background:#0c2417;padding:8px 10px;border-radius:8px;font-size:13px;overflow-x:auto}
-  .wx{font-size:14px}
-  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--accent);color:#1a1a1a;padding:10px 16px;border-radius:12px;font-weight:700;z-index:9;transition:opacity .3s}
+  .formula{font-family:ui-monospace,Menlo,monospace;background:#0c2417;padding:8px 10px;border-radius:8px;font-size:12px;overflow-x:auto;line-height:1.6}
+  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--accent);color:#1a1a1a;padding:10px 16px;border-radius:12px;font-weight:700;z-index:30;transition:opacity .3s;max-width:90%;text-align:center}
 </style>
 </head>
 <body>
 <header>
-  <h1>Wedge<span>Wise</span></h1>
+  <img src="icon.svg" alt="">
+  <h1>What<span>Wedge</span></h1>
   <div class="seg" style="width:auto">
     <button data-lang="sv">SV</button><button data-lang="en">EN</button>
   </div>
@@ -125,12 +146,19 @@
         <button id="plus">+</button>
       </div>
       <div class="unit" id="distUnit"></div>
+      <div class="seg mt">
+        <button data-mode="carry" data-t="modeCarry"></button><button data-mode="total" data-t="modeTotal"></button>
+      </div>
     </div>
 
     <div class="card">
       <h2 data-t="windTitle"></h2>
       <div class="wind" id="windDir"></div>
-      <div class="row" style="margin-top:10px">
+      <div class="row mt">
+        <button class="small" id="compassBtn">🧭 <span data-t="compass"></span></button>
+        <span class="muted small-text grow" id="windInfo"></span>
+      </div>
+      <div class="row mt">
         <span class="muted grow" data-t="windSpeed"></span>
         <div class="stepper">
           <button class="small" data-step="windSpeed" data-d="-1">−</button>
@@ -138,7 +166,7 @@
           <button class="small" data-step="windSpeed" data-d="1">+</button>
         </div>
       </div>
-      <div class="row" style="margin-top:8px">
+      <div class="row mt">
         <span class="muted grow" data-t="elev"></span>
         <div class="stepper">
           <button class="small" data-step="elev" data-d="-1">−</button>
@@ -146,17 +174,34 @@
           <button class="small" data-step="elev" data-d="1">+</button>
         </div>
       </div>
-      <div class="row" style="margin-top:8px">
-        <span class="muted grow" data-t="temp"></span>
-        <div class="stepper">
-          <button class="small" data-step="temp" data-d="-1">−</button>
-          <output id="tempOut"></output>
-          <button class="small" data-step="temp" data-d="1">+</button>
-        </div>
+      <div class="mt muted small-text" data-t="lie"></div>
+      <div class="seg" id="lieSeg" style="margin-top:4px"></div>
+      <div id="greenRow">
+        <div class="mt muted small-text" data-t="green"></div>
+        <div class="seg" id="greenSeg" style="margin-top:4px"></div>
       </div>
-      <div class="row" style="margin-top:10px">
+      <details class="mt" id="moreCond">
+        <summary data-t="more"></summary>
+        <div class="row" style="margin-top:6px">
+          <span class="muted grow" data-t="temp"></span>
+          <div class="stepper">
+            <button class="small" data-step="temp" data-d="-1">−</button>
+            <output id="tempOut"></output>
+            <button class="small" data-step="temp" data-d="1">+</button>
+          </div>
+        </div>
+        <div class="row mt">
+          <span class="muted grow" data-t="alt"></span>
+          <div class="stepper">
+            <button class="small" data-step="alt" data-d="-50">−</button>
+            <output id="altOut"></output>
+            <button class="small" data-step="alt" data-d="50">+</button>
+          </div>
+        </div>
+      </details>
+      <div class="row mt">
         <button class="small" id="fetchWx">☁️ <span data-t="fetchWx"></span></button>
-        <span class="muted wx" id="wxInfo"></span>
+        <span class="muted small-text" id="wxInfo"></span>
       </div>
       <div class="playsas">
         <span data-t="playsAs"></span><strong id="playsAs"></strong>
@@ -167,6 +212,7 @@
     <div class="card">
       <h2 data-t="options"></h2>
       <div id="options"></div>
+      <p class="muted small-text" data-t="tapToLog"></p>
       <div id="tips"></div>
     </div>
   </section>
@@ -177,7 +223,33 @@
       <h2 data-t="matrixTitle"></h2>
       <p class="muted" id="matrixNote" style="margin-top:0"></p>
       <table id="matrix"></table>
-      <p class="muted" data-t="matrixLegend" style="font-size:13px"></p>
+      <p class="muted small-text" data-t="matrixLegend"></p>
+    </div>
+  </section>
+
+  <!-- TRÄNA -->
+  <section id="tab-range" class="hidden">
+    <div class="card">
+      <h2 data-t="rangeTitle"></h2>
+      <p class="muted small-text" style="margin-top:0" data-t="rangeHelp"></p>
+      <select id="rangeWedge"></select>
+      <div class="seg mt" id="rangeSwing"></div>
+      <div class="row mt">
+        <input type="number" id="rangeInput" inputmode="numeric" style="width:auto;flex:1">
+        <button class="primary" id="rangeAdd" data-t="add"></button>
+      </div>
+      <div class="chips" id="rangeShots"></div>
+      <div class="stats" id="rangeStats"></div>
+      <div class="row mt">
+        <button class="primary grow" id="rangeSave"></button>
+        <button class="small" id="rangeClear" data-t="clear"></button>
+      </div>
+      <p class="muted small-text" id="rangeNote"></p>
+    </div>
+    <div class="card">
+      <h2 data-t="logTitle"></h2>
+      <div id="logList"></div>
+      <button class="small mt" id="logClear" data-t="clearLog"></button>
     </div>
   </section>
 
@@ -189,9 +261,17 @@
         <span class="grow" data-t="units"></span>
         <div class="seg" style="width:160px"><button data-unit="m" data-t="meters"></button><button data-unit="yd" data-t="yards"></button></div>
       </div>
-      <div class="row" style="margin-top:10px">
-        <span class="grow"><span data-t="refTemp"></span><br><span class="muted" style="font-size:12px" data-t="refTempHelp"></span></span>
+      <div class="row mt">
+        <span class="grow"><span data-t="refTemp"></span><br><span class="muted small-text" data-t="refHelp"></span></span>
         <div style="width:90px"><input type="number" id="refTemp" inputmode="numeric"></div>
+      </div>
+      <div class="row mt">
+        <span class="grow" data-t="refAlt"></span>
+        <div style="width:90px"><input type="number" id="refAlt" inputmode="numeric"></div>
+      </div>
+      <div class="row mt">
+        <span class="grow"><span data-t="learn"></span><br><span class="muted small-text" data-t="learnHelp"></span></span>
+        <label class="switch"><input type="checkbox" id="learn"><span></span></label>
       </div>
     </div>
 
@@ -203,7 +283,7 @@
         <button id="addWedge">＋ <span data-t="addWedge"></span></button>
         <button id="estimate">✨ <span data-t="estimate"></span></button>
       </div>
-      <p class="muted" style="font-size:13px" data-t="estimateHelp"></p>
+      <p class="muted small-text" data-t="estimateHelp"></p>
     </div>
     <div class="card">
       <div class="row">
@@ -223,166 +303,247 @@
 <nav>
   <button data-tab="play" class="on"><span class="i">⛳</span><span data-t="tabPlay"></span></button>
   <button data-tab="matrix"><span class="i">▦</span><span data-t="tabMatrix"></span></button>
+  <button data-tab="range"><span class="i">🎯</span><span data-t="tabRange"></span></button>
   <button data-tab="bag"><span class="i">🏌️</span><span data-t="tabBag"></span></button>
   <button data-tab="help"><span class="i">ℹ️</span><span data-t="tabHelp"></span></button>
 </nav>
 
+<div id="sheet" class="sheet-bg hidden"><div class="sheet" id="sheetBody"></div></div>
+
 <script>
 /* ============================================================
-   WedgeWise – en pedagogisk wedge-matris
+   WhatWedge – en pedagogisk wedge-matris
    All data sparas lokalt i telefonen (localStorage).
    ============================================================ */
 
 const SWINGS = ['half','tq','full'];
-// Klocksystemet: vänsterarmens position i baksvingen
-const SWING_CLOCK = { half: 9, tq: 10.5, full: 11.98 };
+const SWING_CLOCK = { half: 9, tq: 10.5, full: 11.98 }; // klocksystemet
 
-/* ---------- Modell (tumregler, avsiktligt enkla och förklarade i Info) ---------- */
+/* ---------- Modell: tumregler, förklarade under Info ---------- */
 const MODEL = {
-  tempPerDeg: 0.0015,      // 0,15 % carry per °C jämfört med referenstemperaturen
-  headPerMs: 0.020,        // motvind: −2,0 % per m/s (för 50°, full sving)
-  tailPerMs: 0.010,        // medvind: +1,0 % per m/s (hjälper bara hälften så mycket)
+  tempPerDeg: 0.0015,      // carry +0,15 % per °C över referenstemperaturen
+  altPer100m: 0.0065,      // carry +0,65 % per 100 m höjd över havet (tunnare luft)
+  headPerMs: 0.020,        // motvind: −2,0 % per m/s (50°, full sving)
+  tailPerMs: 0.010,        // medvind: +1,0 % per m/s
   loftPerDeg: 0.025,       // varje grad loft över 50° gör vinden 2,5 % mer verksam
-  swingMult: { half: 0.65, tq: 0.8, full: 1.0 }, // kortare sving = lägre bollbana, mindre spinn
-  driftPerMs: 0.010,       // sidvind: ca 1 % av carry i drift per m/s
-  estimate: { half: 0.62, tq: 0.82 } // uppskattning från full sving
+  swingMult: { half: 0.65, tq: 0.8, full: 1.0 },
+  driftPerMs: 0.010,       // sidvind: drift ≈ 1 % av carry per m/s
+  estimate: { half: 0.62, tq: 0.82 },
+  rollSwing: { half: 1.4, tq: 1.2, full: 1.0 },  // kortare sving = mindre spinn = mer rull
+  rollTailPerMs: 0.06, rollHeadPerMs: 0.05,
+  learnRate: 0.3, learnMax: 0.10  // inlärning: 30 % av avvikelsen, max ±10 % per slag
 };
+const LIES = {
+  fairway: { carry: 1.00, roll: 1.0 },
+  light:   { carry: 0.97, roll: 1.5 },
+  heavy:   { carry: 0.85, roll: 1.8 },
+  bunker:  { carry: 0.93, roll: 1.2 },
+  wet:     { carry: 0.97, roll: 0.6 },
+};
+const GREENS = { soft: 0.5, normal: 1.0, firm: 1.7 };
+// Vindknappar: vinkel = varifrån vinden kommer relativt slagriktningen (0 = rakt emot)
 const WIND_DIRS = [
-  { id:'head',  comp: 1,    side:0,    arrow:'⬇️' },
-  { id:'qhead', comp: 0.7,  side:0.7,  arrow:'↙️' },
-  { id:'cross', comp: 0,    side:1,    arrow:'⬅️' },
-  { id:'qtail', comp:-0.7,  side:0.7,  arrow:'↖️' },
-  { id:'tail',  comp:-1,    side:0,    arrow:'⬆️' },
+  { id:'head',  angle:0,   arrow:'⬇️' },
+  { id:'qhead', angle:45,  arrow:'↙️' },
+  { id:'cross', angle:90,  arrow:'⬅️' },
+  { id:'qtail', angle:135, arrow:'↖️' },
+  { id:'tail',  angle:180, arrow:'⬆️' },
 ];
-const MPH = 0.44704;
+const MPH = 0.44704, FT = 3.28084;
 
 /* ---------- Språk ---------- */
 const I18N = {
   sv: {
-    toPin:'Avstånd till flaggan', windTitle:'Vind & förhållanden', windSpeed:'Vindstyrka', elev:'Höjdskillnad (uppför +)',
-    temp:'Temperatur', fetchWx:'Hämta väder', playsAs:'Spelar som', options:'Dina alternativ',
+    toPin:'Avstånd till flaggan', modeCarry:'Carry till flaggan', modeTotal:'Inkl. rull',
+    windTitle:'Vind & förhållanden', windSpeed:'Vindstyrka', elev:'Höjdskillnad (uppför +)',
+    compass:'Rikta mot flaggan', lie:'Läge', green:'Green', more:'Temperatur & höjd över havet',
+    temp:'Temperatur', alt:'Höjd över havet', fetchWx:'Hämta väder', playsAs:'Spelar som', options:'Dina alternativ',
     head:'Mot', qhead:'Snett mot', cross:'Sida', qtail:'Snett med', tail:'Med',
-    matrixTitle:'Wedge-matris', matrixLegend:'Stor siffra = justerad för dagens förhållanden. Liten siffra = ditt grundvärde. Kursiv = uppskattat värde.',
+    fairway:'Fairway', light:'Lätt ruff', heavy:'Tjock ruff', bunker:'Bunker', wet:'Blött',
+    soft:'Mjuk', normal:'Normal', firm:'Hård',
+    matrixTitle:'Wedge-matris', matrixLegend:'Stor siffra = carry justerad för dagens förhållanden. Liten siffra = ditt grundvärde. Kursiv = uppskattat värde. Gul ram = bästa valet till flaggan just nu.',
+    rangeTitle:'Rangeläge', rangeHelp:'Välj klubba och sving, slå 5–10 bollar och skriv in carry för varje. Medianen blir ditt grundvärde – en enstaka miss påverkar inte.',
+    add:'Lägg till', clear:'Rensa', rangeSaveBtn:(v)=>`Spara ${v} som grundvärde`, rangeNeed:'Slå minst 3 bollar',
+    shots:'Bollar', median:'Median', spread:'Spridning',
+    rangeNote:(t)=>`Räknas om från dagens förhållanden (${t}) till din referens, så att värdet blir rätt även en annan dag.`,
+    logTitle:'Loggade slag', clearLog:'Rensa logg', noLog:'Inga slag loggade ännu. Tryck på ett alternativ under Spela efter slaget.',
+    tapToLog:'Tryck på slaget du valde efter att du slagit för att logga hur det gick.',
+    logHow:'Hur gick det?', logHelpCarry:'Var landade bollen jämfört med flaggan?', logHelpTotal:'Var stannade bollen jämfört med flaggan?',
+    shortS:'kort', longS:'lång', onPin:'Pricken', cancel:'Avbryt',
+    logged:(n,a,b)=>a===b?`Loggat: ${n}`:`Loggat: ${n} ${a} → ${b}`, undo:'Ångra',
     settings:'Inställningar', units:'Enhet', meters:'Meter', yards:'Yards', refTemp:'Mina längder gäller vid (°C)',
-    refTempHelp:'Temperaturen när du mätte dina längder', myWedges:'Mina wedgear', addWedge:'Lägg till wedge',
-    bagHelp:'Slå på de klubbor du har i bagen och fyll i carry-längd (hur långt bollen flyger i luften) för varje svinglängd.',
-    estimate:'Fyll i saknade', estimateHelp:'Uppskattar halv och ¾ från din fulla längd (ca 62 % och 82 %). Byt gärna mot egna mätningar efter ett rangepass.',
-    export:'Exportera', import:'Importera', reset:'Återställ',
-    tabPlay:'Spela', tabMatrix:'Matris', tabBag:'Bagen', tabHelp:'Info',
+    refHelp:'Temperaturen där du mätte dina längder', refAlt:'…och höjd över havet (m)',
+    learn:'Lär av mina slag', learnHelp:'Loggade slag justerar dina grundvärden försiktigt (30 % av avvikelsen).',
+    myWedges:'Mina wedgear', addWedge:'Lägg till wedge',
+    bagHelp:'Slå på klubborna i bagen och fyll i carry (hur långt bollen flyger i luften) för varje svinglängd. Rull = hur långt bollen rullar efter en full sving på en normal green.',
+    estimate:'Fyll i saknade', estimateHelp:'Uppskattar halv och ¾ från full längd (ca 62 % och 82 %). Byt gärna mot egna mätningar från rangeläget.',
+    roll:'Rull', export:'Exportera', import:'Importera', reset:'Återställ',
+    tabPlay:'Spela', tabMatrix:'Matris', tabRange:'Träna', tabBag:'Bagen', tabHelp:'Info',
     half:'Halv', tq:'¾', full:'Full', halfL:'Halv sving', tqL:'¾-sving', fullL:'Full sving',
-    clock:'kl', loft:'loft', best:'BÄST', perfect:'Pricken', long:'lång', short:'kort',
+    loft:'loft', best:'BÄST', perfect:'Pricken', long:'lång', short:'kort', rollTxt:(c,r)=>`landar ${c} + rull ${r}`,
     noWedges:'Inga längder inlagda ännu. Gå till <b>Bagen</b> och fyll i dina wedgear.',
-    whyTemp:(d,t)=>`Temp ${t}: ${d}`, whyElev:(d)=>`Höjd: ${d}`,
-    whyNote:'Vinden räknas per klubba nedan – hög loft påverkas mer.',
+    whyTemp:(d)=>`Temp: ${d}`, whyAlt:(d)=>`Höjd ö.h.: ${d}`, whyElev:(d)=>`Upp/ner: ${d}`, whyLie:(l,d)=>`${l}: ${d}`,
+    whyNote:'Vinden räknas per klubba – hög loft påverkas mer.',
     tipHead:'Motvind: välj hellre en klubba med lägre loft och kortare sving. Lägre bollbana och mindre spinn = mindre vindkänsligt.',
     tipTail:'Medvind: bollen stoppar sämre. Sikta gärna mot framkant av green och räkna med mer rull.',
     tipCold:'Kallt: bollen och luften är "trögare" – räkna med kortare slag.',
+    tipLight:'Lätt ruff: gräs mellan boll och blad ger mindre spinn. Bollen flyger ungefär lika långt men rullar mer.',
+    tipHeavy:'Tjock ruff: gräset bromsar klubban. Ta mer klubba, sving bestämt och räkna med att bollen rullar.',
+    tipBunker:'Fairwaybunker: träffa bollen först, greppa ner lite och räkna med något kortare slag.',
+    tipWet:'Blött: mindre rull, men risk för "flyers" om det är vatten mellan boll och blad.',
     tipBetween:(c,d)=>`Mellan två slag? Greppa ner 2–3 cm på ${c} – tar bort ungefär ${d}.`,
-    tipDrift:(d)=>`Sidvind: räkna med ca ${d} drift – sikta upp i vinden.`,
-    wxLoading:'Hämtar…', wxFail:'Kunde inte hämta väder (plats eller nät saknas).',
-    wxFrom:'från', updated:'kl',
+    tipDrift:(d,side)=>side==='R'?`Vind från höger: bollen driver ca ${d} åt vänster – sikta ${d} till höger.`:side==='L'?`Vind från vänster: bollen driver ca ${d} åt höger – sikta ${d} till vänster.`:`Sidvind: räkna med ca ${d} drift – sikta upp i vinden.`,
+    wxLoading:'Hämtar…', wxFail:'Kunde inte hämta väder (plats eller nät saknas).', wxFrom:'från', updated:'kl',
+    needWx:'Hämta väder först – då vet appen varifrån det blåser.', noCompass:'Ingen kompass hittades i den här enheten.',
+    compassTitle:'Rikta mot flaggan', compassHelp:'Håll telefonen plant med toppen pekande mot flaggan. Den blå pilen visar vartåt vinden blåser.', compassWait:'Väntar på kompassen…', use:'Använd',
+    fromRight:'från höger', fromLeft:'från vänster', viaCompass:'kompass',
     resetConfirm:'Återställa alla inställningar till exempelvärden?', importPrompt:'Klistra in exporterad data:',
     copied:'Kopierat till urklipp', saved:'Sparat', newWedge:'Ny',
-    matrixNote:(t,w)=>`Förhållanden just nu: ${t}${w}`,
+    matrixNote:(t)=>`Förhållanden just nu: ${t}`,
     help: `
-      <h2>Så funkar WedgeWise</h2>
+      <h2>Så funkar WhatWedge</h2>
       <h3>1. Inför rundan (2 minuter)</h3>
       <ol>
         <li>Gå till <b>Bagen</b> och slå på de wedgear du har med.</li>
-        <li>Fyll i hur långt du slår varje klubba med <b>halv</b>, <b>¾</b> och <b>full</b> sving (carry – inte inklusive rull).</li>
-        <li>Saknar du mätningar? Fyll i full längd och tryck <b>Fyll i saknade</b>.</li>
-        <li>Tryck <b>Hämta väder</b> på Spela-fliken för temperatur och vindstyrka.</li>
+        <li>Fyll i carry för <b>halv</b>, <b>¾</b> och <b>full</b> sving, samt ungefär hur mycket bollen rullar.</li>
+        <li>Saknar du mätningar? Fyll i full längd och tryck <b>Fyll i saknade</b>, eller använd <b>Träna → Rangeläge</b>.</li>
+        <li>Tryck <b>Hämta väder</b> under Spela. Då fylls temperatur, vindstyrka och höjd över havet i.</li>
       </ol>
       <h3>2. På banan</h3>
       <ol>
         <li>Mät avståndet till flaggan och skriv in det.</li>
-        <li>Välj vindriktning (mot, med, sida) och justera styrkan.</li>
-        <li>Appen visar alternativen sorterade efter hur nära de hamnar. Gul ram = bästa valet.</li>
+        <li>Tryck <b>🧭 Rikta mot flaggan</b> och peka telefonen mot flaggan – appen räknar ut om det är mot-, med- eller sidvind. Eller välj riktning med knapparna.</li>
+        <li>Välj läge (fairway, ruff …) och, om du räknar med rull, hur hård greenen är.</li>
+        <li>Alternativen sorteras efter hur nära de hamnar. Gul ram = bästa valet.</li>
+        <li>Efter slaget: tryck på slaget du valde och ange om det blev kort eller långt. Appen lär sig.</li>
       </ol>
       <h3>Klocksystemet</h3>
       <p>Svinglängden beskrivs som en urtavla där vänsterarmen (för högerspelare) är visaren i baksvingen:
-      <b>Halv = kl 9</b> (armen parallell med marken), <b>¾ = kl 10:30</b>, <b>Full = kl 12</b>. Samma tempo, olika längd – det är det som gör wedgespelet repeterbart.</p>
+      <b>Halv = kl 9</b> (armen parallell med marken), <b>¾ = kl 10:30</b>, <b>Full = kl 12</b>. Samma tempo, olika längd – det gör wedgespelet repeterbart.</p>
       <h3>Varför straffas hög loft hårdare i motvind?</h3>
       <p>Mer loft ger högre bollbana och mer backspinn. Motvind ökar spinnens lyftkraft så bollen "ballongar" och tappar längd.
-      Därför räknar appen med att vinden påverkar en 60° ca 25 % mer än en 50°, och en halv sving bara ca 65 % jämfört med en full.
+      Appen räknar med att vinden påverkar en 60° ca 25 % mer än en 50°, och en halv sving bara ca 65 % av en full.
       Medvind hjälper bara ungefär hälften så mycket som motvind stjälper.</p>
+      <h3>Carry eller inklusive rull?</h3>
+      <p><b>Carry till flaggan</b> betyder att bollen ska landa vid flaggan – bra när det är ont om green framför flaggan eller mjuka greener.
+      <b>Inkl. rull</b> räknar med att bollen landar kortare och rullar fram. Rullen ökar med kortare sving, medvind, ruff och hårda greener.</p>
+      <h3>Lär av mina slag & rangeläge</h3>
+      <p>När du loggar ett slag räknar appen baklänges fram vad slaget hade gått under dina referensförhållanden och flyttar grundvärdet 30 % av vägen dit (max 10 % per slag).
+      I rangeläget slår du flera bollar och medianen sparas – det bästa sättet att få bra grundvärden.</p>
       <h3>Formeln</h3>
-      <div class="formula">carry = grund × temp × vind<br>
+      <div class="formula">carry = grund × temp × höjd × läge × vind<br>
       temp = 1 + 0,0015 × (T − T<sub>ref</sub>)<br>
+      höjd = 1 + 0,0065 × (h − h<sub>ref</sub>) / 100<br>
+      läge: fairway 1 · lätt ruff 0,97 · tjock ruff 0,85 · bunker 0,93 · blött 0,97<br>
       vind (mot) = 1 − 0,020 × v × loftfaktor × svingfaktor<br>
       vind (med) = 1 + 0,010 × v × loftfaktor × svingfaktor<br>
+      v = vindstyrka (m/s) × cos(vinkel mot slagriktningen)<br>
       loftfaktor = 1 + 0,025 × (loft − 50)<br>
       svingfaktor: halv 0,65 · ¾ 0,8 · full 1,0<br>
+      rull = grundrull × sving (1,4 · 1,2 · 1) × green × läge × vind<br>
       spelar som = avstånd + höjdskillnad</div>
       <p class="muted">Tumregler för att göra rätt val snabbt, inte exakt fysik. Ju bättre dina egna grundvärden är, desto bättre förslag.</p>
       <h3>Tips</h3>
       <ul>
-        <li>Mät dina längder på rangen eller med en launch monitor, gärna 5–10 bollar per slag och ta medianen.</li>
         <li>Lägg till appen på hemskärmen (Dela → Lägg till på hemskärmen) – då fungerar den även utan täckning.</li>
+        <li>Kompassen kräver en telefon och att du godkänner rörelsesensorer.</li>
         <li>All data sparas bara i din telefon.</li>
       </ul>`
   },
   en: {
-    toPin:'Distance to pin', windTitle:'Wind & conditions', windSpeed:'Wind speed', elev:'Elevation (uphill +)',
-    temp:'Temperature', fetchWx:'Get weather', playsAs:'Plays as', options:'Your options',
+    toPin:'Distance to pin', modeCarry:'Carry to pin', modeTotal:'Incl. roll',
+    windTitle:'Wind & conditions', windSpeed:'Wind speed', elev:'Elevation (uphill +)',
+    compass:'Point at the flag', lie:'Lie', green:'Green', more:'Temperature & altitude',
+    temp:'Temperature', alt:'Altitude', fetchWx:'Get weather', playsAs:'Plays as', options:'Your options',
     head:'Into', qhead:'Quarter into', cross:'Cross', qtail:'Quarter help', tail:'Down',
-    matrixTitle:'Wedge matrix', matrixLegend:'Big number = adjusted for today\'s conditions. Small number = your base value. Italic = estimated value.',
+    fairway:'Fairway', light:'Light rough', heavy:'Heavy rough', bunker:'Bunker', wet:'Wet',
+    soft:'Soft', normal:'Normal', firm:'Firm',
+    matrixTitle:'Wedge matrix', matrixLegend:'Big number = carry adjusted for today\'s conditions. Small number = your base value. Italic = estimated. Yellow frame = best choice to the pin right now.',
+    rangeTitle:'Range mode', rangeHelp:'Pick club and swing, hit 5–10 balls and enter the carry of each. The median becomes your base value – a single miss won\'t skew it.',
+    add:'Add', clear:'Clear', rangeSaveBtn:(v)=>`Save ${v} as base value`, rangeNeed:'Hit at least 3 balls',
+    shots:'Balls', median:'Median', spread:'Spread',
+    rangeNote:(t)=>`Converted from today's conditions (${t}) to your reference, so the value holds on another day.`,
+    logTitle:'Logged shots', clearLog:'Clear log', noLog:'No shots logged yet. Tap an option on Play after the shot.',
+    tapToLog:'After hitting, tap the shot you chose to log how it went.',
+    logHow:'How did it go?', logHelpCarry:'Where did the ball land relative to the pin?', logHelpTotal:'Where did the ball finish relative to the pin?',
+    shortS:'short', longS:'long', onPin:'Spot on', cancel:'Cancel',
+    logged:(n,a,b)=>a===b?`Logged: ${n}`:`Logged: ${n} ${a} → ${b}`, undo:'Undo',
     settings:'Settings', units:'Units', meters:'Meters', yards:'Yards', refTemp:'My distances are at (°C)',
-    refTempHelp:'The temperature when you measured your distances', myWedges:'My wedges', addWedge:'Add wedge',
-    bagHelp:'Turn on the clubs in your bag and enter carry distance (how far the ball flies in the air) for each swing length.',
-    estimate:'Fill in missing', estimateHelp:'Estimates half and ¾ from your full distance (about 62% and 82%). Replace with your own numbers after a range session.',
-    export:'Export', import:'Import', reset:'Reset',
-    tabPlay:'Play', tabMatrix:'Matrix', tabBag:'Bag', tabHelp:'Info',
+    refHelp:'The temperature where you measured your distances', refAlt:'…and altitude (m)',
+    learn:'Learn from my shots', learnHelp:'Logged shots gently adjust your base values (30% of the miss).',
+    myWedges:'My wedges', addWedge:'Add wedge',
+    bagHelp:'Turn on the clubs in your bag and enter carry (how far the ball flies) for each swing length. Roll = how far the ball rolls after a full swing on a normal green.',
+    estimate:'Fill in missing', estimateHelp:'Estimates half and ¾ from your full distance (about 62% and 82%). Replace with your own numbers from range mode.',
+    roll:'Roll', export:'Export', import:'Import', reset:'Reset',
+    tabPlay:'Play', tabMatrix:'Matrix', tabRange:'Practice', tabBag:'Bag', tabHelp:'Info',
     half:'Half', tq:'¾', full:'Full', halfL:'Half swing', tqL:'¾ swing', fullL:'Full swing',
-    clock:'', loft:'loft', best:'BEST', perfect:'Spot on', long:'long', short:'short',
+    loft:'loft', best:'BEST', perfect:'Spot on', long:'long', short:'short', rollTxt:(c,r)=>`lands ${c} + roll ${r}`,
     noWedges:'No distances yet. Go to <b>Bag</b> and fill in your wedges.',
-    whyTemp:(d,t)=>`Temp ${t}: ${d}`, whyElev:(d)=>`Elevation: ${d}`,
-    whyNote:'Wind is applied per club below – higher loft is affected more.',
+    whyTemp:(d)=>`Temp: ${d}`, whyAlt:(d)=>`Altitude: ${d}`, whyElev:(d)=>`Up/down: ${d}`, whyLie:(l,d)=>`${l}: ${d}`,
+    whyNote:'Wind is applied per club – higher loft is affected more.',
     tipHead:'Into the wind: prefer less loft and a shorter swing. Lower flight and less spin = less wind sensitive.',
     tipTail:'Downwind: the ball stops less. Favour the front of the green and expect more roll.',
     tipCold:'Cold: ball and air are "slower" – expect shorter shots.',
+    tipLight:'Light rough: grass between ball and face means less spin. Carry is similar but it rolls more.',
+    tipHeavy:'Heavy rough: the grass slows the club. Take more club, swing firmly and expect roll.',
+    tipBunker:'Fairway bunker: ball first, grip down slightly and expect a little less distance.',
+    tipWet:'Wet: less roll, but watch out for flyers with water between ball and face.',
     tipBetween:(c,d)=>`Between two shots? Grip down 1 inch on the ${c} – takes off about ${d}.`,
-    tipDrift:(d)=>`Crosswind: expect about ${d} of drift – aim into the wind.`,
-    wxLoading:'Loading…', wxFail:'Could not get weather (no location or network).',
-    wxFrom:'from', updated:'at',
+    tipDrift:(d,side)=>side==='R'?`Wind from the right: the ball drifts about ${d} left – aim ${d} right.`:side==='L'?`Wind from the left: the ball drifts about ${d} right – aim ${d} left.`:`Crosswind: expect about ${d} of drift – aim into the wind.`,
+    wxLoading:'Loading…', wxFail:'Could not get weather (no location or network).', wxFrom:'from', updated:'at',
+    needWx:'Get the weather first – then the app knows where the wind is coming from.', noCompass:'No compass found on this device.',
+    compassTitle:'Point at the flag', compassHelp:'Hold the phone flat with the top pointing at the flag. The blue arrow shows where the wind is blowing.', compassWait:'Waiting for compass…', use:'Use',
+    fromRight:'from the right', fromLeft:'from the left', viaCompass:'compass',
     resetConfirm:'Reset all settings to example values?', importPrompt:'Paste exported data:',
     copied:'Copied to clipboard', saved:'Saved', newWedge:'New',
-    matrixNote:(t,w)=>`Current conditions: ${t}${w}`,
+    matrixNote:(t)=>`Current conditions: ${t}`,
     help: `
-      <h2>How WedgeWise works</h2>
+      <h2>How WhatWedge works</h2>
       <h3>1. Before the round (2 minutes)</h3>
       <ol>
         <li>Open <b>Bag</b> and switch on the wedges you carry.</li>
-        <li>Enter how far you hit each club with a <b>half</b>, <b>¾</b> and <b>full</b> swing (carry – not including roll).</li>
-        <li>Missing numbers? Enter the full distance and tap <b>Fill in missing</b>.</li>
-        <li>Tap <b>Get weather</b> on the Play tab for temperature and wind speed.</li>
+        <li>Enter carry for a <b>half</b>, <b>¾</b> and <b>full</b> swing, and roughly how much the ball rolls.</li>
+        <li>Missing numbers? Enter the full distance and tap <b>Fill in missing</b>, or use <b>Practice → Range mode</b>.</li>
+        <li>Tap <b>Get weather</b> on Play to fill in temperature, wind speed and altitude.</li>
       </ol>
       <h3>2. On the course</h3>
       <ol>
         <li>Measure the distance to the pin and type it in.</li>
-        <li>Pick the wind direction (into, down, cross) and adjust the strength.</li>
-        <li>The app lists your options sorted by how close they finish. Yellow frame = best choice.</li>
+        <li>Tap <b>🧭 Point at the flag</b> and aim the phone at the flag – the app works out head-, tail- or crosswind. Or pick the direction with the buttons.</li>
+        <li>Pick the lie (fairway, rough …) and, if you count roll, how firm the green is.</li>
+        <li>Options are sorted by how close they finish. Yellow frame = best choice.</li>
+        <li>After the shot: tap the shot you chose and say whether it was short or long. The app learns.</li>
       </ol>
       <h3>The clock system</h3>
       <p>Swing length is described as a clock face where your lead arm is the hand in the backswing:
       <b>Half = 9 o'clock</b> (arm parallel to the ground), <b>¾ = 10:30</b>, <b>Full = 12</b>. Same tempo, different length – that is what makes wedge play repeatable.</p>
       <h3>Why is high loft punished harder into the wind?</h3>
       <p>More loft means a higher flight and more backspin. A headwind increases the lift from spin, so the ball balloons and loses distance.
-      The app therefore assumes wind affects a 60° about 25% more than a 50°, and a half swing only about 65% as much as a full one.
+      The app assumes wind affects a 60° about 25% more than a 50°, and a half swing only about 65% as much as a full one.
       A tailwind helps only about half as much as a headwind hurts.</p>
+      <h3>Carry or including roll?</h3>
+      <p><b>Carry to pin</b> means landing the ball at the flag – good with little green in front of the pin or soft greens.
+      <b>Incl. roll</b> lets the ball land short and release. Roll increases with shorter swings, tailwind, rough and firm greens.</p>
+      <h3>Learning & range mode</h3>
+      <p>When you log a shot, the app works backwards to what it would have flown in your reference conditions and moves the base value 30% of the way there (max 10% per shot).
+      In range mode you hit several balls and the median is saved – the best way to get solid base numbers.</p>
       <h3>The formula</h3>
-      <div class="formula">carry = base × temp × wind<br>
+      <div class="formula">carry = base × temp × altitude × lie × wind<br>
       temp = 1 + 0.0015 × (T − T<sub>ref</sub>)<br>
+      altitude = 1 + 0.0065 × (h − h<sub>ref</sub>) / 100 m<br>
+      lie: fairway 1 · light rough 0.97 · heavy rough 0.85 · bunker 0.93 · wet 0.97<br>
       wind (into) = 1 − 0.020 × v × loft factor × swing factor<br>
       wind (down) = 1 + 0.010 × v × loft factor × swing factor<br>
+      v = wind speed (m/s) × cos(angle to the target line)<br>
       loft factor = 1 + 0.025 × (loft − 50)<br>
       swing factor: half 0.65 · ¾ 0.8 · full 1.0<br>
+      roll = base roll × swing (1.4 · 1.2 · 1) × green × lie × wind<br>
       plays as = distance + elevation</div>
       <p class="muted">Rules of thumb to make good decisions quickly, not exact physics. The better your own base numbers, the better the suggestions.</p>
       <h3>Tips</h3>
       <ul>
-        <li>Measure your distances at the range or on a launch monitor, 5–10 balls per shot, and use the median.</li>
         <li>Add the app to your home screen (Share → Add to Home Screen) – it then works without coverage.</li>
+        <li>The compass needs a phone and permission for motion sensors.</li>
         <li>All data stays on your phone.</li>
       </ul>`
   }
@@ -391,93 +552,141 @@ const I18N = {
 /* ---------- Tillstånd ---------- */
 const DEFAULT_STATE = () => ({
   lang: (navigator.language||'sv').startsWith('sv') ? 'sv' : 'en',
-  unit: 'm',
-  refTemp: 20,
-  tab: 'play',
+  unit: 'm', refTemp: 20, refAlt: 0, learn: true, tab: 'play',
   wedges: [
-    { id:1, name:'PW', loft:46, on:true,  half:62, tq:85, full:105 },
-    { id:2, name:'GW', loft:50, on:true,  half:55, tq:76, full:95 },
-    { id:3, name:'52', loft:52, on:false, half:null, tq:null, full:null },
-    { id:4, name:'SW', loft:54, on:true,  half:47, tq:66, full:83 },
-    { id:5, name:'56', loft:56, on:false, half:null, tq:null, full:null },
-    { id:6, name:'LW', loft:58, on:true,  half:38, tq:55, full:70 },
-    { id:7, name:'60', loft:60, on:false, half:null, tq:null, full:null },
-    { id:8, name:'64', loft:64, on:false, half:null, tq:null, full:null },
+    { id:1, name:'PW', loft:46, on:true,  half:62, tq:85, full:105, roll:6 },
+    { id:2, name:'GW', loft:50, on:true,  half:55, tq:76, full:95,  roll:4 },
+    { id:3, name:'52', loft:52, on:false, half:null, tq:null, full:null, roll:3 },
+    { id:4, name:'SW', loft:54, on:true,  half:47, tq:66, full:83,  roll:3 },
+    { id:5, name:'56', loft:56, on:false, half:null, tq:null, full:null, roll:2 },
+    { id:6, name:'LW', loft:58, on:true,  half:38, tq:55, full:70,  roll:2 },
+    { id:7, name:'60', loft:60, on:false, half:null, tq:null, full:null, roll:1 },
+    { id:8, name:'64', loft:64, on:false, half:null, tq:null, full:null, roll:1 },
   ],
-  cond: { distance: 72, windDir:'head', windSpeed: 0, elev: 0, temp: 20 },
-  wx: null
+  cond: { distance:72, windAngle:0, sideKnown:false, windSpeed:0, elev:0, temp:20, alt:0, lie:'fairway', green:'normal', mode:'carry' },
+  wx: null, log: [], range: { wedgeId: 1, sw: 'full', shots: [] }
 });
 let S = load();
 function load(){
-  try { const s = JSON.parse(localStorage.getItem('wedgewise')); if (s && s.wedges) return Object.assign(DEFAULT_STATE(), s); } catch(e){}
+  try {
+    const s = JSON.parse(localStorage.getItem('whatwedge') || localStorage.getItem('wedgewise'));
+    if (s && s.wedges) {
+      const d = DEFAULT_STATE();
+      const st = Object.assign(d, s, { cond: Object.assign(d.cond, s.cond || {}), range: Object.assign(d.range, s.range || {}) });
+      // Migrering från första versionen (vindriktning som text)
+      if (s.cond && s.cond.windDir) { const w = WIND_DIRS.find(x => x.id === s.cond.windDir); st.cond.windAngle = w ? w.angle : 0; delete st.cond.windDir; }
+      st.wedges.forEach(w => { if (w.roll === undefined) w.roll = Math.max(1, Math.round((60 - w.loft) / 3)); });
+      if (!Array.isArray(st.log)) st.log = [];
+      st.wx = null;
+      return st;
+    }
+  } catch(e){}
   return DEFAULT_STATE();
 }
-function save(){ localStorage.setItem('wedgewise', JSON.stringify(S)); }
+function save(){ const { wx, ...rest } = S; localStorage.setItem('whatwedge', JSON.stringify(rest)); }
 const T = k => I18N[S.lang][k];
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
-/* ---------- Beräkningar ---------- */
+/* ---------- Enheter ---------- */
 const windMs = () => S.unit === 'yd' ? S.cond.windSpeed * MPH : S.cond.windSpeed;
 const windUnit = () => S.unit === 'yd' ? 'mph' : 'm/s';
 const dUnit = () => S.unit === 'yd' ? 'yd' : 'm';
 const fmt = n => Math.round(n) + ' ' + dUnit();
-const fmtSigned = n => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(Math.round(n)) + ' ' + dUnit();
+const fmtSigned = n => (Math.round(n) > 0 ? '+' : Math.round(n) < 0 ? '−' : '±') + Math.abs(Math.round(n)) + ' ' + dUnit();
+const fmtPct = f => { const p = (f - 1) * 100; return (p >= 0 ? '+' : '−') + Math.abs(p).toFixed(1).replace('.', S.lang === 'sv' ? ',' : '.') + ' %'; };
+const fmtAlt = m => S.unit === 'yd' ? Math.round(m * FT) + ' ft' : Math.round(m) + ' m';
+const rad = d => d * Math.PI / 180;
 
-function tempFactor(){ return 1 + MODEL.tempPerDeg * (S.cond.temp - S.refTemp); }
-function windFactor(loft, swing){
-  const dir = WIND_DIRS.find(d => d.id === S.cond.windDir);
-  const v = windMs() * dir.comp;               // >0 motvind, <0 medvind
-  const sens = (1 + MODEL.loftPerDeg * (loft - 50)) * MODEL.swingMult[swing];
-  if (v > 0) return Math.max(0.6, 1 - MODEL.headPerMs * v * sens);
-  return 1 + MODEL.tailPerMs * (-v) * sens;
+/* ---------- Beräkningar ---------- */
+const headMs = () => windMs() * Math.cos(rad(S.cond.windAngle));   // >0 motvind, <0 medvind
+const sideMs = () => windMs() * Math.sin(rad(S.cond.windAngle));   // >0 vind från höger
+const tempFactor = (t = S.cond.temp) => 1 + MODEL.tempPerDeg * (t - S.refTemp);
+const altFactor = (a = S.cond.alt) => 1 + MODEL.altPer100m * ((a || 0) - (S.refAlt || 0)) / 100;
+const sensitivity = (loft, sw) => (1 + MODEL.loftPerDeg * (loft - 50)) * MODEL.swingMult[sw];
+function windFactor(loft, sw){
+  const v = headMs(), s = sensitivity(loft, sw);
+  return v > 0 ? Math.max(0.6, 1 - MODEL.headPerMs * v * s) : 1 + MODEL.tailPerMs * (-v) * s;
 }
-function baseValue(w, swing){
-  if (w[swing] != null && w[swing] !== '') return { v: +w[swing], est:false };
-  if (w.full) {
-    if (swing === 'tq') return { v: w.full * MODEL.estimate.tq, est:true };
-    if (swing === 'half') return { v: w.full * MODEL.estimate.half, est:true };
-  }
+const envFactor = () => tempFactor() * altFactor() * LIES[S.cond.lie].carry;
+function baseValue(w, sw){
+  if (w[sw] != null && w[sw] !== '') return { v: +w[sw], est:false };
+  if (w.full && sw !== 'full') return { v: w.full * MODEL.estimate[sw], est:true };
   return null;
 }
-function adjusted(w, swing){
-  const b = baseValue(w, swing); if (!b) return null;
-  return { base: b.v, est: b.est, carry: b.v * tempFactor() * windFactor(w.loft, swing) };
+function rollFor(w, sw){
+  const v = headMs();
+  const wind = v > 0 ? Math.max(0.4, 1 - MODEL.rollHeadPerMs * v) : 1 + MODEL.rollTailPerMs * (-v);
+  return (+w.roll || 0) * MODEL.rollSwing[sw] * GREENS[S.cond.green] * LIES[S.cond.lie].roll * wind;
+}
+function predict(w, sw){
+  const b = baseValue(w, sw); if (!b) return null;
+  const carry = b.v * envFactor() * windFactor(w.loft, sw);
+  const roll = rollFor(w, sw);
+  return { base: b.v, est: b.est, carry, roll, total: carry + roll };
 }
 const playsAs = () => (+S.cond.distance || 0) + (+S.cond.elev || 0);
+const metric = p => S.cond.mode === 'total' ? p.total : p.carry;
 
 function options(){
-  const target = playsAs();
-  const dir = WIND_DIRS.find(d => d.id === S.cond.windDir);
-  const head = windMs() * dir.comp;
-  const list = [];
-  for (const w of S.wedges.filter(w => w.on)) {
-    for (const sw of SWINGS) {
-      const a = adjusted(w, sw); if (!a) continue;
-      const diff = a.carry - target;
-      // Poäng: närmast vinner. I motvind får vindkänsliga slag ett litet straff,
-      // så att lägre loft / kortare sving föredras när två slag är nästan lika nära.
-      const sens = (1 + MODEL.loftPerDeg * (w.loft - 50)) * MODEL.swingMult[sw];
-      const score = Math.abs(diff) + (head > 0 ? head * sens * 0.4 : 0) + (a.est ? 1 : 0);
-      list.push({ w, sw, ...a, diff, score });
-    }
+  const target = playsAs(), head = headMs(), list = [];
+  for (const w of S.wedges.filter(w => w.on)) for (const sw of SWINGS) {
+    const p = predict(w, sw); if (!p) continue;
+    const diff = metric(p) - target;
+    // Närmast vinner. I motvind får vindkänsliga slag ett litet straff så att
+    // lägre loft / kortare sving föredras när två slag är nästan lika nära.
+    const score = Math.abs(diff) + (head > 0 ? head * sensitivity(w.loft, sw) * 0.4 : 0) + (p.est ? 1 : 0);
+    list.push({ w, sw, ...p, diff, score });
   }
-  return list.sort((a,b) => a.score - b.score);
+  return list.sort((a, b) => a.score - b.score);
+}
+function median(a){ const s = [...a].sort((x,y)=>x-y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m-1] + s[m]) / 2; }
+
+/* ---------- Inlärning ---------- */
+function logShot(o, offset){
+  const w = S.wedges.find(x => x.id === o.w.id), sw = o.sw;
+  const target = playsAs();
+  const actualMetric = target + offset;
+  const actualCarry = S.cond.mode === 'total' ? actualMetric - o.roll : actualMetric;
+  const factor = o.carry / o.base;                      // alla dagens faktorer
+  const observedBase = actualCarry / factor;            // vad slaget hade gått under referensförhållanden
+  const delta = Math.max(-MODEL.learnMax * o.base, Math.min(MODEL.learnMax * o.base, observedBase - o.base));
+  const before = w[sw] != null ? w[sw] : null;
+  const after = S.learn ? Math.round(o.base + MODEL.learnRate * delta) : before;
+  if (S.learn) w[sw] = after;
+  S.log.unshift({ id: Date.now(), ts: Date.now(), wid: w.id, name: w.name, sw, dist: Math.round(target), offset,
+                  mode: S.cond.mode, before, after, applied: S.learn, unit: dUnit() });
+  S.log = S.log.slice(0, 200);
+  save();
+  const was = before ?? Math.round(o.base);
+  toast(T('logged')(`${w.name} ${T(sw)}`, was, S.learn ? after : was));
+}
+function undoLog(id){
+  const e = S.log.find(x => x.id === id); if (!e) return;
+  const w = S.wedges.find(x => x.id === e.wid);
+  if (e.applied && w && w[e.sw] === e.after) w[e.sw] = e.before;
+  S.log = S.log.filter(x => x.id !== id); save(); renderRange();
 }
 
 /* ---------- Rendering ---------- */
-function clockSVG(swing){
-  const h = SWING_CLOCK[swing];
-  const ang = (h / 12) * 2 * Math.PI;           // kl 12 = upp
-  const x = 17 + 12 * Math.sin(ang), y = 17 - 12 * Math.cos(ang);
+function clockSVG(sw){
+  const h = SWING_CLOCK[sw], ang = (h / 12) * 2 * Math.PI;
+  const x = (17 + 12 * Math.sin(ang)).toFixed(1), y = (17 - 12 * Math.cos(ang)).toFixed(1);
   return `<svg class="clock" viewBox="0 0 34 34"><circle cx="17" cy="17" r="15" fill="none" stroke="#9cc5ad" stroke-width="2"/>
-    <path d="M17 17 L17 29 A12 12 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)} Z" fill="rgba(250,204,21,.35)"/>
-    <line x1="17" y1="17" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>
+    <path d="M17 17 L17 29 A12 12 0 0 1 ${x} ${y} Z" fill="rgba(250,204,21,.35)"/>
+    <line x1="17" y1="17" x2="${x}" y2="${y}" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>
     <circle cx="17" cy="17" r="2.5" fill="#fff"/></svg>`;
 }
-function clockLabel(sw){
-  const c = { half:'9', tq:'10:30', full:'12' }[sw];
-  return S.lang === 'sv' ? `kl ${c}` : `${c} o'clock`;
+const clockLabel = sw => { const c = { half:'9', tq:'10:30', full:'12' }[sw]; return S.lang === 'sv' ? `kl ${c}` : { half:'9:00', tq:'10:30', full:'12:00' }[sw]; };
+function nearestWindBtn(angle = S.cond.windAngle){
+  const a = ((angle % 360) + 360) % 360, fold = a > 180 ? 360 - a : a;
+  return WIND_DIRS.reduce((b, d) => Math.abs(d.angle - fold) < Math.abs(b.angle - fold) ? d : b).id;
+}
+function windText(angle = S.cond.windAngle, sideKnown = S.cond.sideKnown){
+  const side = Math.sin(rad(angle));
+  let t = T(nearestWindBtn(angle));
+  if (sideKnown && Math.abs(side) > 0.2) t += ' ' + (side > 0 ? T('fromRight') : T('fromLeft'));
+  return t;
 }
 
 function renderStatic(){
@@ -486,75 +695,90 @@ function renderStatic(){
   $$('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === S.lang));
   $$('[data-unit]').forEach(b => b.classList.toggle('on', b.dataset.unit === S.unit));
   $('#helpContent').innerHTML = T('help');
-  $('#windDir').innerHTML = WIND_DIRS.map(d =>
-    `<button data-wind="${d.id}" class="${S.cond.windDir===d.id?'on':''}"><b>${d.arrow}</b>${T(d.id)}</button>`).join('');
-  $('#refTemp').value = S.refTemp;
+  $('#windDir').innerHTML = WIND_DIRS.map(d => `<button data-wind="${d.id}"><b>${d.arrow}</b>${T(d.id)}</button>`).join('');
+  $('#lieSeg').innerHTML = Object.keys(LIES).map(k => `<button data-lie="${k}">${T(k)}</button>`).join('');
+  $('#greenSeg').innerHTML = Object.keys(GREENS).map(k => `<button data-green="${k}">${T(k)}</button>`).join('');
+  $('#rangeSwing').innerHTML = SWINGS.map(s => `<button data-rsw="${s}">${T(s)} · ${clockLabel(s)}</button>`).join('');
+  $('#refTemp').value = S.refTemp; $('#refAlt').value = S.refAlt; $('#learn').checked = S.learn;
 }
 
 function renderPlay(){
-  const di = $('#distance');
-  if (document.activeElement !== di) di.value = S.cond.distance;
-  $('#distUnit').textContent = S.unit === 'yd' ? 'yards' : (S.lang==='sv'?'meter':'meters');
-  $('#windSpeedOut').textContent = S.cond.windSpeed + ' ' + windUnit();
-  $('#elevOut').textContent = (S.cond.elev > 0 ? '+' : '') + S.cond.elev + ' ' + dUnit();
-  $('#tempOut').textContent = S.cond.temp + ' °C';
-  $$('[data-wind]').forEach(b => b.classList.toggle('on', b.dataset.wind === S.cond.windDir));
+  const c = S.cond, di = $('#distance');
+  if (document.activeElement !== di) di.value = c.distance;
+  $('#distUnit').textContent = S.unit === 'yd' ? 'yards' : (S.lang === 'sv' ? 'meter' : 'meters');
+  $('#windSpeedOut').textContent = c.windSpeed + ' ' + windUnit();
+  $('#elevOut').textContent = (c.elev > 0 ? '+' : '') + c.elev + ' ' + dUnit();
+  $('#tempOut').textContent = c.temp + ' °C';
+  $('#altOut').textContent = fmtAlt(c.alt);
+  const nb = nearestWindBtn();
+  $$('[data-wind]').forEach(b => b.classList.toggle('on', b.dataset.wind === nb));
+  $$('[data-lie]').forEach(b => b.classList.toggle('on', b.dataset.lie === c.lie));
+  $$('[data-green]').forEach(b => b.classList.toggle('on', b.dataset.green === c.green));
+  $$('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === c.mode));
+  $('#greenRow').classList.toggle('hidden', c.mode !== 'total');
+  $('#windInfo').textContent = c.sideKnown ? `${windText()} (${Math.round(c.windAngle)}°, ${T('viaCompass')})` : '';
 
   const target = playsAs();
   $('#playsAs').textContent = fmt(target);
   const why = [];
-  if (S.cond.elev) why.push(T('whyElev')(fmtSigned(S.cond.elev)));
-  const tf = tempFactor();
-  if (Math.abs(tf - 1) > 0.001) why.push(T('whyTemp')(`${((tf-1)*100).toFixed(1).replace('.', S.lang==='sv'?',':'.')} % carry`, S.cond.temp + '°'));
-  if (S.cond.windSpeed && S.cond.windDir !== 'cross') why.push(T('whyNote'));
+  if (c.elev) why.push(T('whyElev')(fmtSigned(c.elev)));
+  if (Math.abs(tempFactor() - 1) > 0.001) why.push(T('whyTemp')(fmtPct(tempFactor())));
+  if (Math.abs(altFactor() - 1) > 0.001) why.push(T('whyAlt')(fmtPct(altFactor())));
+  if (c.lie !== 'fairway') why.push(T('whyLie')(T(c.lie), fmtPct(LIES[c.lie].carry)));
+  if (Math.abs(headMs()) >= 0.5) why.push(T('whyNote'));
   $('#playsAsWhy').textContent = why.join(' · ');
 
   const opts = options();
-  if (!opts.length) { $('#options').innerHTML = `<p class="muted">${T('noWedges')}</p>`; $('#tips').innerHTML=''; return; }
+  if (!opts.length) { $('#options').innerHTML = `<p class="muted">${T('noWedges')}</p>`; $('#tips').innerHTML = ''; return; }
   const top = opts.slice(0, 4);
+  window._opts = top;
   $('#options').innerHTML = top.map((o, i) => {
     const d = Math.round(o.diff);
     const cls = Math.abs(d) <= 2 ? 'ok' : d > 0 ? 'long' : 'short';
-    const txt = Math.abs(d) <= 0 ? T('perfect') : `${fmtSigned(d)} ${d>0?T('long'):T('short')}`;
-    return `<div class="opt ${i===0?'best':''}">
+    const txt = d === 0 ? T('perfect') : `${fmtSigned(d)} ${d > 0 ? T('long') : T('short')}`;
+    const sub = S.cond.mode === 'total' ? T('rollTxt')(Math.round(o.carry), Math.round(o.roll)) : clockLabel(o.sw);
+    return `<button class="opt ${i === 0 ? 'best' : ''}" data-opt="${i}">
       <div class="club">${esc(o.w.name)}<small>${o.w.loft}°</small></div>
       ${clockSVG(o.sw)}
-      <div class="swing"><b>${T(o.sw+'L')}${i===0?`<span class="tag">${T('best')}</span>`:''}</b><span class="muted">${clockLabel(o.sw)}${o.est?' · ~':''}</span></div>
-      <div class="carry"><b>${fmt(o.carry)}</b><br><span class="diff ${cls}">${txt}</span></div>
-    </div>`;
+      <div class="swing"><b>${T(o.sw + 'L')}${i === 0 ? `<span class="tag">${T('best')}</span>` : ''}</b><span class="muted">${sub}${o.est ? ' · ~' : ''}</span></div>
+      <div class="carry"><b>${fmt(metric(o))}</b><br><span class="diff ${cls}">${txt}</span></div>
+    </button>`;
   }).join('');
 
   // Pedagogiska tips
-  const tips = [];
-  const dir = WIND_DIRS.find(d => d.id === S.cond.windDir);
-  const comp = windMs() * dir.comp;
-  if (comp >= 2) tips.push(T('tipHead'));
-  if (comp <= -2) tips.push(T('tipTail'));
-  if (S.cond.temp - S.refTemp <= -8) tips.push(T('tipCold'));
-  if (dir.side && windMs() >= 2) {
-    const b = top[0];
-    const drift = b.carry * MODEL.driftPerMs * windMs() * dir.side * (1 + MODEL.loftPerDeg*(b.w.loft-50)) * MODEL.swingMult[b.sw];
-    if (drift >= 1) tips.push(T('tipDrift')(fmt(drift)));
+  const tips = [], head = headMs(), best = top[0];
+  if (head >= 2) tips.push(T('tipHead'));
+  if (head <= -2) tips.push(T('tipTail'));
+  if (c.temp - S.refTemp <= -8) tips.push(T('tipCold'));
+  if (c.lie === 'light') tips.push(T('tipLight'));
+  if (c.lie === 'heavy') tips.push(T('tipHeavy'));
+  if (c.lie === 'bunker') tips.push(T('tipBunker'));
+  if (c.lie === 'wet') tips.push(T('tipWet'));
+  const side = sideMs();
+  if (Math.abs(side) >= 1.5) {
+    const drift = best.carry * MODEL.driftPerMs * Math.abs(side) * sensitivity(best.w.loft, best.sw);
+    if (drift >= 1) tips.push(T('tipDrift')(fmt(drift), c.sideKnown ? (side > 0 ? 'R' : 'L') : ''));
   }
-  const best = top[0];
-  if (best.diff > 3) tips.push(T('tipBetween')(best.w.name, fmt(Math.min(best.diff, best.carry*0.05))));
+  if (best.diff > 3) tips.push(T('tipBetween')(best.w.name, fmt(Math.min(best.diff, best.carry * 0.05))));
   $('#tips').innerHTML = tips.map(t => `<div class="tip">💡 ${esc(t)}</div>`).join('');
 }
 
 function renderMatrix(){
-  const ws = S.wedges.filter(w => w.on).sort((a,b) => a.loft - b.loft);
-  const dir = WIND_DIRS.find(d => d.id === S.cond.windDir);
-  const wTxt = S.cond.windSpeed ? ` · ${S.cond.windSpeed} ${windUnit()} ${T(dir.id).toLowerCase()}` : '';
-  $('#matrixNote').textContent = T('matrixNote')(`${S.cond.temp} °C`, wTxt);
+  const ws = S.wedges.filter(w => w.on).sort((a, b) => a.loft - b.loft);
+  const parts = [`${S.cond.temp} °C`];
+  if (S.cond.windSpeed) parts.push(`${S.cond.windSpeed} ${windUnit()} ${windText().toLowerCase()}`);
+  if (S.cond.alt) parts.push(fmtAlt(S.cond.alt));
+  if (S.cond.lie !== 'fairway') parts.push(T(S.cond.lie).toLowerCase());
+  $('#matrixNote').textContent = T('matrixNote')(parts.join(' · '));
   const best = options()[0];
   let h = `<tr><th></th>${SWINGS.map(s => `<th>${clockSVG(s)}<br>${T(s)}</th>`).join('')}</tr>`;
   for (const w of ws) {
     h += `<tr><td class="club">${esc(w.name)}<small>${w.loft}°</small></td>`;
     for (const sw of SWINGS) {
-      const a = adjusted(w, sw);
-      if (!a) { h += `<td class="muted">–</td>`; continue; }
+      const p = predict(w, sw);
+      if (!p) { h += `<td class="muted">–</td>`; continue; }
       const hl = best && best.w === w && best.sw === sw ? 'hl' : '';
-      h += `<td class="${a.est?'est':''} ${hl}">${Math.round(a.carry)}<small class="base">${Math.round(a.base)}</small></td>`;
+      h += `<td class="${p.est ? 'est' : ''} ${hl}">${Math.round(p.carry)}<small class="base">${Math.round(p.base)}</small></td>`;
     }
     h += `</tr>`;
   }
@@ -562,22 +786,51 @@ function renderMatrix(){
   $('#matrix').innerHTML = h;
 }
 
+function renderRange(){
+  const ws = [...S.wedges].sort((a, b) => a.loft - b.loft);
+  if (!ws.find(w => w.id === S.range.wedgeId) && ws[0]) S.range.wedgeId = ws[0].id;
+  $('#rangeWedge').innerHTML = ws.map(w => `<option value="${w.id}" ${w.id === S.range.wedgeId ? 'selected' : ''}>${esc(w.name)} · ${w.loft}°${w.on ? '' : ' (–)'}</option>`).join('');
+  $$('[data-rsw]').forEach(b => b.classList.toggle('on', b.dataset.rsw === S.range.sw));
+  $('#rangeInput').placeholder = `carry (${dUnit()})`;
+  const shots = S.range.shots;
+  $('#rangeShots').innerHTML = shots.map((s, i) => `<span class="chip">${s}<button data-rdel="${i}">×</button></span>`).join('');
+  const w = S.wedges.find(x => x.id === S.range.wedgeId);
+  const curr = w && w[S.range.sw] != null ? w[S.range.sw] : '–';
+  $('#rangeStats').innerHTML = shots.length ? `<div><b>${shots.length}</b><span class="muted small-text">${T('shots')}</span></div>
+      <div><b>${Math.round(median(shots))}</b><span class="muted small-text">${T('median')}</span></div>
+      <div><b>${Math.min(...shots)}–${Math.max(...shots)}</b><span class="muted small-text">${T('spread')}</span></div>` : '';
+  const norm = shots.length ? Math.round(median(shots) / (tempFactor() * altFactor())) : null;
+  const btn = $('#rangeSave');
+  btn.disabled = shots.length < 3;
+  btn.textContent = shots.length < 3 ? T('rangeNeed') : `${T('rangeSaveBtn')(norm + ' ' + dUnit())} (${curr})`;
+  $('#rangeNote').textContent = T('rangeNote')(`${S.cond.temp} °C, ${fmtAlt(S.cond.alt)}`);
+
+  const fmtTime = ts => new Date(ts).toLocaleString(S.lang === 'sv' ? 'sv-SE' : 'en-GB', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+  $('#logList').innerHTML = S.log.length ? S.log.slice(0, 50).map(e => {
+    const res = e.offset === 0 ? T('onPin') : `${Math.abs(e.offset)} ${e.unit} ${e.offset < 0 ? T('shortS') : T('longS')}`;
+    const chg = e.applied && e.before !== e.after ? ` · ${e.before ?? '~'} → ${e.after}` : '';
+    return `<div class="log"><div class="grow"><b>${esc(e.name)} ${T(e.sw)}</b> · ${e.dist} ${e.unit} · ${res}${chg}<br><span class="muted small-text">${fmtTime(e.ts)}</span></div>
+      <button class="small" data-undo="${e.id}">↩ ${T('undo')}</button></div>`;
+  }).join('') : `<p class="muted">${T('noLog')}</p>`;
+}
+
 function renderBag(){
-  const ws = [...S.wedges].sort((a,b) => a.loft - b.loft);
+  const ws = [...S.wedges].sort((a, b) => a.loft - b.loft);
   $('#wedges').innerHTML = ws.map(w => `
-    <div class="wedge ${w.on?'':'off'}" data-id="${w.id}">
+    <div class="wedge ${w.on ? '' : 'off'}" data-id="${w.id}">
       <div class="head">
-        <label class="switch"><input type="checkbox" data-f="on" ${w.on?'checked':''}><span></span></label>
+        <label class="switch"><input type="checkbox" data-f="on" ${w.on ? 'checked' : ''}><span></span></label>
         <input type="text" data-f="name" value="${esc(w.name)}" maxlength="5">
         <input type="number" data-f="loft" value="${w.loft}" inputmode="numeric" min="40" max="70"><span class="muted">° ${T('loft')}</span>
         <span class="grow"></span>
         <button class="small" data-del="${w.id}" aria-label="delete">🗑</button>
       </div>
-      <div class="grid3">
+      <div class="grid4">
         ${SWINGS.map(sw => {
-          const est = !w[sw] && w.full && sw !== 'full' ? Math.round(w.full * MODEL.estimate[sw]) : '';
-          return `<label class="field">${T(sw)} · ${clockLabel(sw)}<input type="number" inputmode="numeric" data-f="${sw}" value="${w[sw] ?? ''}" placeholder="${est ? '~'+est : dUnit()}"></label>`;
+          const est = w[sw] == null && w.full && sw !== 'full' ? Math.round(w.full * MODEL.estimate[sw]) : '';
+          return `<label class="field">${T(sw)} · ${clockLabel(sw)}<input type="number" inputmode="numeric" data-f="${sw}" value="${w[sw] ?? ''}" placeholder="${est ? '~' + est : dUnit()}"></label>`;
         }).join('')}
+        <label class="field">${T('roll')}<input type="number" inputmode="numeric" data-f="roll" value="${w.roll ?? ''}" placeholder="${dUnit()}"></label>
       </div>
     </div>`).join('');
 }
@@ -585,25 +838,84 @@ function renderBag(){
 function render(){
   renderStatic();
   $$('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
-  ['play','matrix','bag','help'].forEach(t => $('#tab-'+t).classList.toggle('hidden', t !== S.tab));
+  ['play','matrix','range','bag','help'].forEach(t => $('#tab-' + t).classList.toggle('hidden', t !== S.tab));
   if (S.tab === 'play') renderPlay();
   if (S.tab === 'matrix') renderMatrix();
+  if (S.tab === 'range') renderRange();
   if (S.tab === 'bag') renderBag();
   renderWx();
 }
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function toast(msg){ const t = document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>{t.style.opacity=0; setTimeout(()=>t.remove(),300)},1400); }
+function toast(msg){ const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => { t.style.opacity = 0; setTimeout(() => t.remove(), 300); }, 1800); }
+
+/* ---------- Bottenark (loggning & kompass) ---------- */
+let sheetClose = null;
+function openSheet(html, onClose){ $('#sheetBody').innerHTML = html; $('#sheet').classList.remove('hidden'); sheetClose = onClose || null; }
+function closeSheet(){ $('#sheet').classList.add('hidden'); if (sheetClose) sheetClose(); sheetClose = null; }
+
+let logTarget = null;
+function openLog(o){
+  logTarget = o;
+  const u = dUnit();
+  const btn = v => `<button data-off="${v}" class="${v < 0 ? 's' : v > 0 ? 'l' : 'ok'}">${v === 0 ? '✓' : (v > 0 ? '+' : '−') + Math.abs(v) + ' ' + u}</button>`;
+  openSheet(`<h3>${esc(o.w.name)} · ${T(o.sw + 'L')} – ${T('logHow')}</h3>
+    <p class="muted small-text">${S.cond.mode === 'total' ? T('logHelpTotal') : T('logHelpCarry')} (${fmt(playsAs())})</p>
+    <div class="offs">${[-10, -5, -2].map(btn).join('')}${btn(0)}</div>
+    <div class="offs">${[2, 5, 10].map(btn).join('')}<button data-close>${T('cancel')}</button></div>
+    <p class="muted small-text">− = ${T('shortS')} · + = ${T('longS')} · ✓ = ${T('onPin')}</p>`);
+}
+
+/* Kompass: telefonens riktning + vindriktningen från vädret ger vinkeln mot slagriktningen */
+let heading = null;
+function onOrient(e){
+  let h = null;
+  if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;
+  else if ((e.absolute || e.type === 'deviceorientationabsolute') && e.alpha != null) h = (360 - e.alpha) % 360;
+  if (h == null) return;
+  heading = h; updateCompass();
+}
+function relAngle(){ return ((S.wx.dir - heading) % 360 + 360) % 360; }
+function updateCompass(){
+  const el = $('#compassLive'); if (!el) return;
+  if (heading == null) { el.textContent = T('compassWait'); return; }
+  const rel = relAngle();
+  el.textContent = `${Math.round(heading)}° → ${windText(rel, true)}`;
+  // Pilen pekar dit vinden blåser (från vinkeln 'rel', sett med flaggan uppåt)
+  $('#compassArrow').setAttribute('transform', `rotate(${rel + 180} 90 90)`);
+  $('#compassUse').disabled = false;
+}
+async function openCompass(){
+  if (!S.wx || S.wx.dir == null) { toast(T('needWx')); return; }
+  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+    // iOS kräver tillstånd. Andra webbläsare kan sakna/neka det men ändå skicka händelser,
+    // så vi lyssnar ändå och visar "ingen kompass" om inget kommer inom 3 s.
+    try { await DeviceOrientationEvent.requestPermission(); } catch(e) {}
+  }
+  heading = null;
+  window.addEventListener('deviceorientationabsolute', onOrient);
+  window.addEventListener('deviceorientation', onOrient);
+  openSheet(`<h3>🧭 ${T('compassTitle')}</h3><p class="muted small-text">${T('compassHelp')}</p>
+    <svg class="compass" viewBox="0 0 180 180"><circle cx="90" cy="90" r="80" fill="#0c2417" stroke="#245236" stroke-width="3"/>
+      <text x="90" y="34" text-anchor="middle" font-size="20">⛳</text>
+      <circle cx="90" cy="90" r="5" fill="#fff"/>
+      <g id="compassArrow" transform="rotate(180 90 90)"><path d="M90 140 L90 44 M90 40 l-12 18 h24z" stroke="#60a5fa" stroke-width="6" fill="#60a5fa" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+    <p id="compassLive" style="text-align:center;font-weight:700"></p>
+    <div class="row"><button class="primary grow" id="compassUse" disabled>${T('use')}</button><button data-close>${T('cancel')}</button></div>`,
+    () => { window.removeEventListener('deviceorientationabsolute', onOrient); window.removeEventListener('deviceorientation', onOrient); });
+  updateCompass();
+  setTimeout(() => { if (heading == null && $('#compassLive')) $('#compassLive').textContent = T('noCompass'); }, 3000);
+}
 
 /* ---------- Väder (Open-Meteo, ingen API-nyckel) ---------- */
 const COMPASS = { sv:['N','NO','O','SO','S','SV','V','NV'], en:['N','NE','E','SE','S','SW','W','NW'] };
 function renderWx(){
-  const el = $('#wxInfo'); if (!S.wx) { el.textContent=''; return; }
+  const el = $('#wxInfo'); if (!S.wx) { el.textContent = ''; return; }
   if (S.wx.loading) { el.textContent = T('wxLoading'); return; }
   if (S.wx.error) { el.textContent = T('wxFail'); return; }
   const c = COMPASS[S.lang][Math.round(S.wx.dir / 45) % 8];
-  const sp = S.unit === 'yd' ? Math.round(S.wx.speed / MPH) + ' mph' : Math.round(S.wx.speed) + ' m/s';
-  const gust = S.wx.gust ? (S.unit==='yd' ? ` (${Math.round(S.wx.gust/MPH)})` : ` (${Math.round(S.wx.gust)})`) : '';
-  el.textContent = `${Math.round(S.wx.temp)}°C · ${sp}${gust} ${T('wxFrom')} ${c} · ${T('updated')} ${S.wx.time}`;
+  const conv = v => S.unit === 'yd' ? Math.round(v / MPH) : Math.round(v);
+  const gust = S.wx.gust ? ` (${conv(S.wx.gust)})` : '';
+  el.textContent = `${Math.round(S.wx.temp)}°C · ${conv(S.wx.speed)}${gust} ${windUnit()} ${T('wxFrom')} ${c} · ${fmtAlt(S.wx.alt || 0)} · ${T('updated')} ${S.wx.time}`;
 }
 function fetchWeather(){
   S.wx = { loading:true }; renderWx();
@@ -612,74 +924,110 @@ function fetchWeather(){
     try {
       const { latitude:la, longitude:lo } = pos.coords;
       const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la.toFixed(3)}&longitude=${lo.toFixed(3)}&current=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=ms`);
-      const j = await r.json(); const c = j.current;
-      S.wx = { temp:c.temperature_2m, speed:c.wind_speed_10m, gust:c.wind_gusts_10m, dir:c.wind_direction_10m,
-               time:new Date().toLocaleTimeString(S.lang==='sv'?'sv-SE':'en-GB',{hour:'2-digit',minute:'2-digit'}) };
+      const j = await r.json(), c = j.current;
+      const alt = pos.coords.altitude != null ? pos.coords.altitude : j.elevation;
+      S.wx = { temp:c.temperature_2m, speed:c.wind_speed_10m, gust:c.wind_gusts_10m, dir:c.wind_direction_10m, alt,
+               time:new Date().toLocaleTimeString(S.lang === 'sv' ? 'sv-SE' : 'en-GB', { hour:'2-digit', minute:'2-digit' }) };
       S.cond.temp = Math.round(c.temperature_2m);
       S.cond.windSpeed = S.unit === 'yd' ? Math.round(c.wind_speed_10m / MPH) : Math.round(c.wind_speed_10m);
+      S.cond.alt = Math.round((alt || 0) / 10) * 10;
       save(); render();
     } catch(e) { S.wx = { error:true }; renderWx(); }
-  }, () => { S.wx = { error:true }; renderWx(); }, { timeout: 10000, maximumAge: 600000 });
+  }, () => { S.wx = { error:true }; renderWx(); }, { timeout:10000, maximumAge:600000 });
 }
 
 /* ---------- Händelser ---------- */
 document.addEventListener('click', e => {
+  if (e.target.id === 'sheet') { closeSheet(); return; }
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.lang) { S.lang = b.dataset.lang; save(); render(); }
-  else if (b.dataset.tab) { S.tab = b.dataset.tab; save(); render(); window.scrollTo(0,0); }
-  else if (b.dataset.wind) { S.cond.windDir = b.dataset.wind; save(); renderPlay(); }
-  else if (b.dataset.step) {
-    const k = b.dataset.step, d = +b.dataset.d;
-    S.cond[k] = Math.max(k==='windSpeed'?0:-99, S.cond[k] + d); save(); renderPlay();
+  const d = b.dataset;
+  if (d.lang) { S.lang = d.lang; save(); render(); }
+  else if (d.tab) { S.tab = d.tab; save(); render(); window.scrollTo(0, 0); }
+  else if (d.wind) { S.cond.windAngle = WIND_DIRS.find(x => x.id === d.wind).angle; S.cond.sideKnown = false; save(); renderPlay(); }
+  else if (d.lie) { S.cond.lie = d.lie; save(); renderPlay(); }
+  else if (d.green) { S.cond.green = d.green; save(); renderPlay(); }
+  else if (d.mode) { S.cond.mode = d.mode; save(); renderPlay(); }
+  else if (d.step) {
+    const k = d.step, min = k === 'windSpeed' ? 0 : k === 'alt' ? -500 : -99;
+    S.cond[k] = Math.max(min, (+S.cond[k] || 0) + +d.d); save(); renderPlay();
   }
-  else if (b.dataset.unit && b.dataset.unit !== S.unit) {
-    const f = b.dataset.unit === 'yd' ? 1/0.9144 : 0.9144;
+  else if (d.opt) openLog(window._opts[+d.opt]);
+  else if (d.off !== undefined) { logShot(logTarget, +d.off); closeSheet(); renderPlay(); }
+  else if (d.close !== undefined) closeSheet();
+  else if (d.undo) undoLog(+d.undo);
+  else if (d.rsw) { S.range.sw = d.rsw; save(); renderRange(); }
+  else if (d.rdel) { S.range.shots.splice(+d.rdel, 1); save(); renderRange(); }
+  else if (d.unit && d.unit !== S.unit) {
+    const f = d.unit === 'yd' ? 1 / 0.9144 : 0.9144;
     const conv = v => v == null || v === '' ? v : Math.round(v * f);
-    S.wedges.forEach(w => SWINGS.forEach(sw => w[sw] = conv(w[sw])));
+    S.wedges.forEach(w => { SWINGS.forEach(sw => w[sw] = conv(w[sw])); w.roll = conv(w.roll); });
     S.cond.distance = conv(S.cond.distance); S.cond.elev = conv(S.cond.elev);
-    S.cond.windSpeed = Math.round(b.dataset.unit === 'yd' ? S.cond.windSpeed / MPH : S.cond.windSpeed * MPH);
-    S.unit = b.dataset.unit; save(); render();
+    S.range.shots = S.range.shots.map(conv);
+    S.cond.windSpeed = Math.round(d.unit === 'yd' ? S.cond.windSpeed / MPH : S.cond.windSpeed * MPH);
+    S.unit = d.unit; save(); render();
   }
-  else if (b.dataset.del) { S.wedges = S.wedges.filter(w => w.id !== +b.dataset.del); save(); renderBag(); }
-  else if (b.id === 'minus' || b.id === 'plus') { S.cond.distance = Math.max(1, (+S.cond.distance||0) + (b.id==='plus'?1:-1)); save(); renderPlay(); }
+  else if (d.del) { S.wedges = S.wedges.filter(w => w.id !== +d.del); save(); renderBag(); }
+  else if (b.id === 'minus' || b.id === 'plus') { S.cond.distance = Math.max(1, (+S.cond.distance || 0) + (b.id === 'plus' ? 1 : -1)); save(); renderPlay(); }
   else if (b.id === 'fetchWx') fetchWeather();
+  else if (b.id === 'compassBtn') openCompass();
+  else if (b.id === 'compassUse') {
+    S.cond.windAngle = relAngle(); S.cond.sideKnown = true;
+    S.cond.windSpeed = S.unit === 'yd' ? Math.round(S.wx.speed / MPH) : Math.round(S.wx.speed);
+    save(); closeSheet(); renderPlay();
+  }
+  else if (b.id === 'rangeAdd') addRangeShot();
+  else if (b.id === 'rangeClear') { S.range.shots = []; save(); renderRange(); }
+  else if (b.id === 'rangeSave') {
+    const w = S.wedges.find(x => x.id === S.range.wedgeId); if (!w || S.range.shots.length < 3) return;
+    w[S.range.sw] = Math.round(median(S.range.shots) / (tempFactor() * altFactor()));
+    S.range.shots = []; save(); renderRange(); toast(T('saved'));
+  }
+  else if (b.id === 'logClear') { if (confirm(T('clearLog') + '?')) { S.log = []; save(); renderRange(); } }
   else if (b.id === 'addWedge') {
     const id = Math.max(0, ...S.wedges.map(w => w.id)) + 1;
-    S.wedges.push({ id, name:T('newWedge'), loft:56, on:true, half:null, tq:null, full:null }); save(); renderBag();
+    S.wedges.push({ id, name:T('newWedge'), loft:56, on:true, half:null, tq:null, full:null, roll:2 }); save(); renderBag();
   }
   else if (b.id === 'estimate') {
-    S.wedges.forEach(w => { if (w.full) { if (!w.tq) w.tq = Math.round(w.full*MODEL.estimate.tq); if (!w.half) w.half = Math.round(w.full*MODEL.estimate.half); } });
+    S.wedges.forEach(w => { if (w.full) { if (w.tq == null) w.tq = Math.round(w.full * MODEL.estimate.tq); if (w.half == null) w.half = Math.round(w.full * MODEL.estimate.half); } });
     save(); renderBag(); toast(T('saved'));
   }
   else if (b.id === 'exportBtn') {
-    const data = JSON.stringify({ unit:S.unit, refTemp:S.refTemp, wedges:S.wedges });
+    const data = JSON.stringify({ app:'whatwedge', unit:S.unit, refTemp:S.refTemp, refAlt:S.refAlt, wedges:S.wedges });
     (navigator.clipboard ? navigator.clipboard.writeText(data) : Promise.reject()).then(() => toast(T('copied')), () => prompt('', data));
   }
   else if (b.id === 'importBtn') {
     const txt = prompt(T('importPrompt')); if (!txt) return;
-    try { const d = JSON.parse(txt); if (Array.isArray(d.wedges)) { Object.assign(S, { unit:d.unit||S.unit, refTemp:d.refTemp ?? S.refTemp, wedges:d.wedges }); save(); render(); toast(T('saved')); } } catch(err) { alert('JSON?'); }
+    try { const j = JSON.parse(txt); if (Array.isArray(j.wedges)) { Object.assign(S, { unit:j.unit || S.unit, refTemp:j.refTemp ?? S.refTemp, refAlt:j.refAlt ?? S.refAlt, wedges:j.wedges }); save(); render(); toast(T('saved')); } } catch(err) { alert('JSON?'); }
   }
   else if (b.id === 'resetBtn') { if (confirm(T('resetConfirm'))) { const lang = S.lang; S = DEFAULT_STATE(); S.lang = lang; save(); render(); } }
 });
+function addRangeShot(){
+  const el = $('#rangeInput'), v = +el.value;
+  if (v > 0) { S.range.shots.push(Math.round(v)); save(); renderRange(); }
+  el.value = ''; el.focus();
+}
 
 document.addEventListener('input', e => {
   const el = e.target;
   if (el.id === 'distance') { S.cond.distance = el.value === '' ? '' : +el.value; save(); renderPlay(); return; }
   if (el.id === 'refTemp') { S.refTemp = +el.value || 0; save(); return; }
+  if (el.id === 'refAlt') { S.refAlt = +el.value || 0; save(); return; }
+  if (el.id === 'learn') { S.learn = el.checked; save(); return; }
   const card = el.closest('.wedge'); if (!card) return;
-  const w = S.wedges.find(w => w.id === +card.dataset.id); const f = el.dataset.f;
+  const w = S.wedges.find(w => w.id === +card.dataset.id), f = el.dataset.f;
   if (f === 'on') { w.on = el.checked; card.classList.toggle('off', !w.on); }
   else if (f === 'name') w.name = el.value;
   else if (f === 'loft') w.loft = +el.value || 50;
   else w[f] = el.value === '' ? null : +el.value;
   save();
 });
-// Markera hela siffran vid fokus så att man bara kan skriva det nya avståndet
+document.addEventListener('change', e => { if (e.target.id === 'rangeWedge') { S.range.wedgeId = +e.target.value; save(); renderRange(); } });
+$('#rangeInput').addEventListener('keydown', e => { if (e.key === 'Enter') addRangeShot(); });
 $('#distance').addEventListener('focus', e => setTimeout(() => e.target.select(), 0));
 $('#distance').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
 
 render();
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>
