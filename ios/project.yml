@@ -74,6 +74,8 @@ targets:
         CFBundleDevelopmentRegion: sv
         WKApplication: true
         WKCompanionAppBundleIdentifier: $(APP_BUNDLE_ID)
+    # Eget schema så att klockappen kan köras direkt på klockan från Xcode (visar riktiga felmeddelanden).
+    scheme: {}
 
   WhatWedgeTests:
     type: bundle.unit-test
