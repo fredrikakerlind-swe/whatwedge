@@ -1,0 +1,10 @@
+# Genereras av XcodeGen
+*.xcodeproj
+iOS/Info.plist
+iOS/WhatWedge.entitlements
+Watch/Info.plist
+# Xcode
+xcuserdata/
+DerivedData/
+build/
+*.xcuserstate

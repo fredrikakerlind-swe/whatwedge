@@ -1,0 +1,96 @@
+import XCTest
+@testable import WhatWedge
+
+/// Facit är framräknat med webbversionens kod (index.html) med exempelbagen,
+/// så testerna säkerställer att iPhone, klocka och webb ger exakt samma förslag.
+final class EngineTests: XCTestCase {
+
+    private func engine(_ c: Conditions) -> Engine {
+        var s = AppSettings()
+        s.lang = .sv
+        return Engine(settings: s, cond: c)
+    }
+
+    private func cond(distance: Double, angle: Double, sideKnown: Bool = false, wind: Double,
+                      elev: Double = 0, temp: Double = 20, alt: Double = 0,
+                      lie: Lie = .fairway, green: GreenFirmness = .normal, mode: TargetMode = .carry) -> Conditions {
+        Conditions(distance: distance, windAngle: angle, sideKnown: sideKnown, windSpeed: wind, elev: elev,
+                   temp: temp, alt: alt, lie: lie, green: green, mode: mode)
+    }
+
+    private func check(_ c: Conditions, _ expected: [(id: Int, swing: Swing, carry: Double, roll: Double, score: Double)],
+                       learned: Double, file: StaticString = #filePath, line: UInt = #line) {
+        let e = engine(c)
+        let opts = e.options(Wedge.defaults)
+        for (i, x) in expected.enumerated() {
+            let o = opts[i]
+            XCTAssertEqual(o.wedge.id, x.id, "plats \(i)", file: file, line: line)
+            XCTAssertEqual(o.swing, x.swing, "plats \(i)", file: file, line: line)
+            XCTAssertEqual(o.carry, x.carry, accuracy: 0.0001, file: file, line: line)
+            XCTAssertEqual(o.roll, x.roll, accuracy: 0.0001, file: file, line: line)
+            XCTAssertEqual(o.score, x.score, accuracy: 0.0001, file: file, line: line)
+        }
+        XCTAssertEqual(e.learnedBase(opts[0], offset: -5), learned, file: file, line: line)
+    }
+
+    func testCalm() {
+        check(cond(distance: 80, angle: 0, wind: 0), [
+            (4, .full, 83, 3, 3), (2, .tq, 76, 4.8, 4), (1, .tq, 85, 7.2, 5),
+        ], learned: 81)
+    }
+
+    func testHeadwindPrefersLowerLoft() {
+        check(cond(distance: 80, angle: 0, wind: 6), [
+            (1, .tq, 77.656, 5.04, 4.072), (2, .full, 83.6, 2.8, 6), (4, .full, 72.044, 2.1, 10.596),
+        ], learned: 84)
+    }
+
+    func testMixedConditionsWithRoll() {
+        check(cond(distance: 80, angle: 50, sideKnown: true, wind: 6, elev: 3, temp: 9, alt: 410,
+                   lie: .light, green: .firm, mode: .total), [
+            (4, .full, 74.394333, 6.174802, 4.127824),
+            (2, .tq, 69.842584, 9.879684, 4.511885),
+            (1, .half, 57.983886, 17.289447, 8.629141),
+        ], learned: 82)
+    }
+
+    func testTailwindWetSoft() {
+        check(cond(distance: 60, angle: 180, wind: 5, elev: -2, temp: 25, lie: .wet, green: .soft, mode: .total), [
+            (2, .half, 55.497004, 2.184, 0.318996),
+            (6, .tq, 56.330131, 0.936, 0.733869),
+            (1, .half, 62.363338, 3.276, 7.639338),
+        ], learned: 54)
+    }
+
+    func testMedianAndRangeNormalization() {
+        XCTAssertEqual(Engine.median([64, 67, 61, 66, 70]), 66)
+        XCTAssertEqual(Engine.median([1, 2, 3, 4]), 2.5)
+        XCTAssertNil(Engine.median([]))
+        let e = engine(cond(distance: 80, angle: 0, wind: 0, temp: 9, alt: 410))
+        XCTAssertEqual(e.normalizedRangeValue([64, 67, 61, 66, 70]), 65)
+    }
+
+    func testEstimatedValuesWhenOnlyFullIsKnown() {
+        let w = Wedge(id: 9, name: "X", loft: 56, on: true, half: nil, tq: nil, full: 100, roll: 2)
+        let e = engine(cond(distance: 82, angle: 0, wind: 0))
+        let p = e.predict(w, .tq)
+        XCTAssertEqual(p?.estimated, true)
+        XCTAssertEqual(p?.base ?? 0, 82, accuracy: 0.0001)
+    }
+
+    func testWindDirNearest() {
+        XCTAssertEqual(WindDir.nearest(to: 50).id, "qhead")
+        XCTAssertEqual(WindDir.nearest(to: 310).id, "qhead")
+        XCTAssertEqual(WindDir.nearest(to: 170).id, "tail")
+        XCTAssertEqual(WindDir.nearest(to: -90).id, "cross")
+    }
+
+    func testWebExportImports() throws {
+        let json = #"{"app":"whatwedge","unit":"m","refTemp":18,"refAlt":0,"wedges":[{"id":1,"name":"PW","loft":46,"on":true,"half":60,"tq":84,"full":104,"roll":6},{"id":3,"name":"52","loft":52,"on":false,"half":null,"tq":null,"full":null,"roll":3}]}"#
+        let e = try JSONDecoder().decode(WebExport.self, from: Data(json.utf8))
+        XCTAssertEqual(e.refTemp, 18)
+        XCTAssertEqual(e.wedges.count, 2)
+        XCTAssertEqual(e.wedges[0][.tq], 84)
+        XCTAssertNil(e.wedges[1].full)
+    }
+}

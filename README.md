@@ -18,6 +18,8 @@ En pedagogisk wedge-matris för golf. / A simple, teaching wedge matrix for golf
 
 Statisk sida utan byggsteg: öppna `index.html`, eller publicera repot med GitHub Pages.
 
+**iPhone och Apple Watch:** en SwiftUI-version finns i [`ios/`](ios/README.md), med samma beräkningsmodell, klockapp och iCloud-synk.
+
 ## Modell (tumregler)
 
 ```
