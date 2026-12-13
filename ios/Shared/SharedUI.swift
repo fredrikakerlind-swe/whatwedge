@@ -73,9 +73,12 @@ extension Engine {
     }
 
     /// Varför "spelar som" och carry skiljer sig från grundvärdet.
-    func whyLines() -> [String] {
+    func whyLines(best: Prediction? = nil) -> [String] {
         var why: [String] = []
         if cond.elev != 0 { why.append(f("whyElev", fmtSigned(cond.elev))) }
+        if let b = best, abs(headMs) >= 0.5 {
+            why.append(f("whyWind", "\(b.wedge.name) \(t(b.swing.rawValue))", fmtPct(windFactor(loft: b.wedge.loft, swing: b.swing))))
+        }
         if abs(tempFactor - 1) > 0.001 { why.append(f("whyTemp", fmtPct(tempFactor))) }
         if abs(altFactor - 1) > 0.001 { why.append(f("whyAlt", fmtPct(altFactor))) }
         if cond.lie != .fairway { why.append(f("whyLie", t(cond.lie.rawValue), fmtPct(cond.lie.carryFactor))) }

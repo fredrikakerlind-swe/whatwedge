@@ -134,4 +134,18 @@ final class EngineTests: XCTestCase {
         let w = Weather(temp: 10, speed: 5, gust: nil, direction: 0, altitude: 0, time: Date())
         XCTAssertEqual(w.speed(in: .kmh), 18, accuracy: 0.0001)
     }
+
+    func testPlaysLike() {
+        // Vindstilla vid referensförhållanden: spelar som avståndet.
+        let calm = engine(cond(distance: 76, angle: 0, wind: 0))
+        XCTAssertEqual(calm.playsLike(calm.options(Wedge.defaults).first), 76, accuracy: 0.0001)
+        // 3 m/s motvind och −3 °C: längre än 76, och exakt avståndet delat med bästa slagets faktor.
+        let e = engine(cond(distance: 76, angle: 0, wind: 3, temp: -3))
+        let best = e.options(Wedge.defaults).first!
+        let like = e.playsLike(best)
+        XCTAssertGreaterThan(like, 80)
+        XCTAssertEqual(like, 76 / (best.carry / best.base), accuracy: 0.0001)
+        // Utan alternativ: avstånd + höjdskillnad.
+        XCTAssertEqual(engine(cond(distance: 70, angle: 0, wind: 3, elev: 4)).playsLike(nil), 74, accuracy: 0.0001)
+    }
 }

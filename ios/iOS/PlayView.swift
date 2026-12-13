@@ -138,14 +138,15 @@ struct PlayView: View {
                 Text(weatherLine(e)).font(.caption).foregroundStyle(Theme.muted)
             }
 
+            let best = e.options(store.data.wedges).first
             HStack(alignment: .firstTextBaseline) {
-                Text(store.t("playsAs"))
+                Text(store.t(store.data.cond.mode == .total ? "playsAsCarry" : "playsAs"))
                 Spacer()
-                Text(e.fmt(e.playsAs)).font(.title.weight(.bold)).foregroundStyle(Theme.accent)
+                Text(e.fmt(e.playsLike(best))).font(.title.weight(.bold)).foregroundStyle(Theme.accent)
             }
             .padding(12)
             .background(Theme.card2, in: RoundedRectangle(cornerRadius: 12))
-            let why = e.whyLines()
+            let why = e.whyLines(best: best)
             if !why.isEmpty {
                 Text(why.joined(separator: " · ")).font(.caption).foregroundStyle(Theme.muted)
             }

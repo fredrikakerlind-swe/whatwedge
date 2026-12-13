@@ -70,7 +70,8 @@ struct WatchMainView: View {
                     .font(.system(size: 46, weight: .heavy, design: .rounded).monospacedDigit())
                     .foregroundStyle(Theme.accent)
                     .contentTransition(.numericText())
-                Text(e.cond.elev == 0 ? e.dUnit : "\(e.dUnit) · \(e.t("playsAs").lowercased()) \(e.fmt(e.playsAs))")
+                let like = e.playsLike(opts.first)
+                Text(abs(like - e.cond.distance) < 0.5 ? e.dUnit : "\(e.dUnit) · \(e.t("playsAs").lowercased()) \(e.fmt(like))")
                     .font(.caption2).foregroundStyle(Theme.muted)
             }
             .frame(maxWidth: .infinity)

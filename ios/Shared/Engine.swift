@@ -82,7 +82,18 @@ struct Engine {
         return (w.roll ?? 0) * ModelConstants.rollSwing(s) * cond.green.factor * cond.lie.rollFactor * wind
     }
 
+    /// Mål för slaget: avstånd plus höjdskillnad. Vind, temperatur, höjd ö.h. och läge räknas
+    /// i stället in i varje klubbas längd (se predict).
     var playsAs: Double { cond.distance + cond.elev }
+
+    /// Hur långt slaget spelar räknat i "vanliga" längder (vindstilla, referenstemperatur och -höjd,
+    /// fairway) – alltså jämförbart med längderna i Bagen. Räknas med det bästa alternativets faktorer,
+    /// eftersom vinden påverkar olika klubbor olika mycket. I läget "inkl. rull" anges carry.
+    func playsLike(_ best: Prediction?) -> Double {
+        guard let p = best, p.base > 0, p.carry > 0 else { return playsAs }
+        let carryTarget = cond.mode == .total ? playsAs - p.roll : playsAs
+        return carryTarget / (p.carry / p.base)
+    }
 
     func metric(_ p: Prediction) -> Double { cond.mode == .total ? p.total : p.carry }
 

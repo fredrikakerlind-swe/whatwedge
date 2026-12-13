@@ -388,6 +388,7 @@ const I18N = {
     noWedges:'Inga längder inlagda ännu. Gå till <b>Bagen</b> och fyll i dina wedgear.',
     whyTemp:(d)=>`Temp: ${d}`, whyAlt:(d)=>`Höjd ö.h.: ${d}`, whyElev:(d)=>`Upp/ner: ${d}`, whyLie:(l,d)=>`${l}: ${d}`,
     whyNote:'Vinden räknas per klubba – hög loft påverkas mer.',
+    whyWind:(c,d)=>`Vind (${c}): ${d}`, playsAsCarry:'Spelar som (carry)',
     tipHead:'Motvind: välj hellre en klubba med lägre loft och kortare sving. Lägre bollbana och mindre spinn = mindre vindkänsligt.',
     tipTail:'Medvind: bollen stoppar sämre. Sikta gärna mot framkant av green och räkna med mer rull.',
     tipCold:'Kallt: bollen och luften är "trögare" – räkna med kortare slag.',
@@ -485,6 +486,7 @@ const I18N = {
     noWedges:'No distances yet. Go to <b>Bag</b> and fill in your wedges.',
     whyTemp:(d)=>`Temp: ${d}`, whyAlt:(d)=>`Altitude: ${d}`, whyElev:(d)=>`Up/down: ${d}`, whyLie:(l,d)=>`${l}: ${d}`,
     whyNote:'Wind is applied per club – higher loft is affected more.',
+    whyWind:(c,d)=>`Wind (${c}): ${d}`, playsAsCarry:'Plays as (carry)',
     tipHead:'Into the wind: prefer less loft and a shorter swing. Lower flight and less spin = less wind sensitive.',
     tipTail:'Downwind: the ball stops less. Favour the front of the green and expect more roll.',
     tipCold:'Cold: ball and air are "slower" – expect shorter shots.',
@@ -630,6 +632,13 @@ function predict(w, sw){
   return { base: b.v, est: b.est, carry, roll, total: carry + roll };
 }
 const playsAs = () => (+S.cond.distance || 0) + (+S.cond.elev || 0);
+// Hur långt slaget spelar i "vanliga" längder (vindstilla, referenstemp/-höjd, fairway) – jämförbart
+// med Bagen. Räknas med bästa alternativets faktorer; i läget inkl. rull anges carry.
+const playsLike = best => {
+  if (!best || !(best.base > 0) || !(best.carry > 0)) return playsAs();
+  const carryTarget = S.cond.mode === 'total' ? playsAs() - best.roll : playsAs();
+  return carryTarget / (best.carry / best.base);
+};
 const metric = p => S.cond.mode === 'total' ? p.total : p.carry;
 
 function options(){
@@ -722,17 +731,19 @@ function renderPlay(){
   $('#greenRow').classList.toggle('hidden', c.mode !== 'total');
   $('#windInfo').textContent = c.sideKnown ? `${windText()} (${Math.round(c.windAngle)}°, ${T('viaCompass')})` : '';
 
-  const target = playsAs();
-  $('#playsAs').textContent = fmt(target);
+  const opts = options();
+  const best = opts[0];
+  $('[data-t="playsAs"]').textContent = T(c.mode === 'total' ? 'playsAsCarry' : 'playsAs');
+  $('#playsAs').textContent = fmt(playsLike(best));
   const why = [];
   if (c.elev) why.push(T('whyElev')(fmtSigned(c.elev)));
+  if (best && Math.abs(headMs()) >= 0.5) why.push(T('whyWind')(`${best.w.name} ${T(best.sw)}`, fmtPct(windFactor(best.w.loft, best.sw))));
   if (Math.abs(tempFactor() - 1) > 0.001) why.push(T('whyTemp')(fmtPct(tempFactor())));
   if (Math.abs(altFactor() - 1) > 0.001) why.push(T('whyAlt')(fmtPct(altFactor())));
   if (c.lie !== 'fairway') why.push(T('whyLie')(T(c.lie), fmtPct(LIES[c.lie].carry)));
   if (Math.abs(headMs()) >= 0.5) why.push(T('whyNote'));
   $('#playsAsWhy').textContent = why.join(' · ');
 
-  const opts = options();
   if (!opts.length) { $('#options').innerHTML = `<p class="muted">${T('noWedges')}</p>`; $('#tips').innerHTML = ''; return; }
   const top = opts.slice(0, 4);
   window._opts = top;
@@ -750,7 +761,7 @@ function renderPlay(){
   }).join('');
 
   // Pedagogiska tips
-  const tips = [], head = headMs(), best = top[0];
+  const tips = [], head = headMs();
   if (head >= 2) tips.push(T('tipHead'));
   if (head <= -2) tips.push(T('tipTail'));
   if (c.temp - S.refTemp <= -8) tips.push(T('tipCold'));
