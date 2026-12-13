@@ -16,7 +16,10 @@ struct WhatWedgeWatchApp: App {
 
 /// Klockans data: bag och inställningar kommer från telefonen, avstånd/vind/läge kan ändras här.
 final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
+    enum WeatherFetch: Equatable { case idle, loading, failed }
+
     @Published var data: AppData
+    @Published var weatherFetch: WeatherFetch = .idle
     private let key = "whatwedge.watch"
     private var lastPhoneCond: Conditions? {
         get { UserDefaults.standard.data(forKey: "whatwedge.phoneCond").flatMap { try? JSONDecoder().decode(Conditions.self, from: $0) } }
@@ -54,9 +57,49 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
             merged.settings = d.settings
             merged.wedges = d.wedges
             if phoneCondChanged { merged.cond = d.cond }
+            // Senaste vädret vinner, oavsett om det hämtades på telefonen eller klockan.
+            if let w = d.weather, w.time > (merged.weather?.time ?? .distantPast) { merged.weather = w }
             self.data = merged
             self.save()
         }
+    }
+
+    // MARK: Väder och kompass
+
+    /// Hämtar vädret från klockan själv (via telefonens nät, wifi eller mobilnät).
+    @MainActor
+    func fetchWeather() async {
+        weatherFetch = .loading
+        do {
+            let loc = try await LocationService.shared.currentLocation()
+            let wx = try await WeatherService.fetch(location: loc)
+            data.weather = wx
+            data.cond.temp = wx.temp.rounded()
+            data.cond.windSpeed = wx.speed(in: data.settings.unit).rounded()
+            data.cond.alt = (wx.altitude / 10).rounded() * 10
+            save()
+            weatherFetch = .idle
+        } catch {
+            weatherFetch = .failed
+        }
+    }
+
+    /// Vinden relativt riktningen klockan pekar (mot flaggan), från det hämtade vädret.
+    func useWind(heading: Double) {
+        guard let wx = data.weather else { return }
+        data.cond.windAngle = Weather.relativeAngle(wind: wx.direction, heading: heading)
+        data.cond.sideKnown = true
+        data.cond.windSpeed = wx.speed(in: data.settings.unit).rounded()
+        save()
+    }
+
+    /// Kort vädertext, t.ex. "6 m/s från SV · kl 09:12".
+    var weatherSummary: String? {
+        guard let wx = data.weather else { return nil }
+        let speed = "\(Int(wx.speed(in: data.settings.unit).rounded()))"
+        return Strings.f("wxShort", data.settings.lang, speed, engine.windUnit,
+                         Weather.compassPoint(wx.direction, data.settings.lang),
+                         wx.time.formatted(date: .omitted, time: .shortened))
     }
 
     /// Skickar slaget till telefonen som räknar om grundvärdet och sparar i loggen.

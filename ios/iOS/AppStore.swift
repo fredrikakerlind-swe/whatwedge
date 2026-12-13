@@ -193,6 +193,7 @@ final class AppStore: ObservableObject {
             let loc = try await LocationService.shared.currentLocation()
             let wx = try await WeatherService.fetch(location: loc)
             weather = .loaded(wx)
+            data.weather = wx
             data.cond.temp = wx.temp.rounded()
             data.cond.windSpeed = (data.settings.unit == .yd ? wx.speed / ModelConstants.mph : wx.speed).rounded()
             data.cond.alt = (wx.altitude / 10).rounded() * 10
@@ -203,6 +204,8 @@ final class AppStore: ObservableObject {
 
     var currentWeather: Weather? {
         if case .loaded(let w) = weather { return w }
+        // Väder hämtat tidigare under rundan (t.ex. innan appen startades om).
+        if let w = data.weather, !w.isStale { return w }
         return nil
     }
 }

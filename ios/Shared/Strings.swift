@@ -71,6 +71,8 @@ enum Strings {
         "noCompass": "Ingen kompass tillgänglig.",
         "compassHelp": "Håll telefonen plant med toppen pekande mot flaggan. Den blå pilen visar vartåt vinden blåser.",
         "compassWait": "Väntar på kompassen…", "use": "Använd",
+        "watchCompassHelp": "Vänd dig mot flaggan och lyft klockan som när du läser av tiden.",
+        "wxShort": "%@ %@ från %@ · kl %@", "wxOld": "Vädret är över 2 timmar gammalt – hämta igen.",
         "fromRight": "från höger", "fromLeft": "från vänster", "viaCompass": "kompass",
         "done": "Klar", "watchSent": "Skickat till telefonen",
         "help": """
@@ -173,6 +175,8 @@ enum Strings {
         "noCompass": "No compass available.",
         "compassHelp": "Hold the phone flat with the top pointing at the flag. The blue arrow shows where the wind is blowing.",
         "compassWait": "Waiting for compass…", "use": "Use",
+        "watchCompassHelp": "Face the flag and raise the watch as if checking the time.",
+        "wxShort": "%@ %@ from %@ · %@", "wxOld": "Weather is more than 2 hours old – fetch again.",
         "fromRight": "from the right", "fromLeft": "from the left", "viaCompass": "compass",
         "done": "Done", "watchSent": "Sent to phone",
         "help": """

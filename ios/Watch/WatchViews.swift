@@ -19,6 +19,12 @@ struct WatchMainView: View {
         .tabViewStyle(.page)
         .navigationTitle("WhatWedge")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            // Snabbväg varje hål: tryck, vänd dig mot flaggan, "Använd".
+            ToolbarItem(placement: .topBarLeading) {
+                NavigationLink { WatchCompassView() } label: { Image(systemName: "location.north.line") }
+            }
+        }
         .onAppear {
             crown = store.data.cond.distance
             focusCrown()
@@ -94,6 +100,14 @@ struct WatchMainView: View {
             } header: { Text(store.t("options")) }
 
             Section {
+                NavigationLink { WatchCompassView() } label: {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Label(store.t("compass"), systemImage: "location.north.line").font(.footnote)
+                        if let wx = store.weatherSummary {
+                            Text(wx).font(.caption2).foregroundStyle(Theme.muted)
+                        }
+                    }
+                }
                 NavigationLink { WatchWindView() } label: {
                     Label("\(store.t("wind")): \(e.cond.windSpeed == 0 ? "0" : "\(Int(e.cond.windSpeed)) \(e.windUnit) \(e.windText().lowercased())")",
                           systemImage: WindDir.nearest(to: e.cond.windAngle).symbol)
@@ -144,6 +158,9 @@ struct WatchWindView: View {
     var body: some View {
         let current = WindDir.nearest(to: store.data.cond.windAngle).id
         List {
+            NavigationLink { WatchCompassView() } label: {
+                Label(store.t("compass"), systemImage: "location.north.line").font(.footnote)
+            }
             Section {
                 HStack {
                     Button { change(-1) } label: { Image(systemName: "minus") }
@@ -173,6 +190,83 @@ struct WatchWindView: View {
     private func change(_ d: Double) {
         store.data.cond.windSpeed = max(0, store.data.cond.windSpeed + d)
         store.save()
+    }
+}
+
+/// Vänd dig mot flaggan: klockans kompass + vädrets vindriktning ger vinden relativt slaget.
+struct WatchCompassView: View {
+    @EnvironmentObject var store: WatchStore
+    @ObservedObject private var location = LocationService.shared
+    @Environment(\.dismiss) private var dismiss
+    @State private var timedOut = false
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 6) {
+                if let wx = store.data.weather {
+                    if let summary = store.weatherSummary {
+                        Text(summary).font(.caption2).foregroundStyle(Theme.muted)
+                    }
+                    if wx.isStale {
+                        Text(store.t("wxOld")).font(.caption2).foregroundStyle(Theme.long).multilineTextAlignment(.center)
+                    }
+                    let rel = location.heading.map { Weather.relativeAngle(wind: wx.direction, heading: $0) }
+                    ZStack {
+                        Circle().fill(Color.black.opacity(0.3)).overlay(Circle().stroke(Theme.line, lineWidth: 2))
+                        VStack { Text("⛳").font(.caption); Spacer() }.padding(4)
+                        if let rel {
+                            Image(systemName: "arrow.up")
+                                .font(.system(size: 40, weight: .bold))
+                                .foregroundStyle(Theme.short)
+                                .rotationEffect(.degrees(rel + 180))
+                                .animation(.easeOut(duration: 0.2), value: rel)
+                        }
+                    }
+                    .frame(width: 92, height: 92)
+                    if let rel {
+                        let probe = Engine(settings: store.data.settings,
+                                           cond: { var c = store.data.cond; c.windAngle = rel; c.sideKnown = true; return c }())
+                        Text(probe.windText()).font(.headline).multilineTextAlignment(.center)
+                    } else {
+                        Text(store.t(timedOut || !location.headingAvailable ? "noCompass" : "compassWait"))
+                            .font(.footnote).foregroundStyle(Theme.muted)
+                    }
+                    Text(store.t("watchCompassHelp")).font(.caption2).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
+                    Button(store.t("use")) {
+                        guard let h = location.heading else { return }
+                        store.useWind(heading: h)
+                        WKHaptic.play()
+                        dismiss()
+                    }
+                    .tint(Theme.accent)
+                    .disabled(location.heading == nil)
+                    fetchButton
+                } else {
+                    Text(store.t("needWx")).font(.footnote).multilineTextAlignment(.center)
+                    fetchButton
+                }
+            }
+        }
+        .navigationTitle(store.t("wind"))
+        .onAppear {
+            location.startHeading()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { timedOut = location.heading == nil }
+        }
+        .onDisappear { location.stopHeading() }
+    }
+
+    @ViewBuilder private var fetchButton: some View {
+        switch store.weatherFetch {
+        case .loading:
+            ProgressView()
+        case .idle, .failed:
+            Button { Task { await store.fetchWeather() } } label: {
+                Label(store.t("fetchWx"), systemImage: "cloud.sun").font(.footnote)
+            }
+            if store.weatherFetch == .failed {
+                Text(store.t("wxFail")).font(.caption2).foregroundStyle(Theme.long).multilineTextAlignment(.center)
+            }
+        }
     }
 }
 

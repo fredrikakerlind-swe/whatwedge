@@ -167,6 +167,9 @@ struct AppData: Codable, Equatable {
     var cond = Conditions()
     var log: [LogEntry] = []
     var range = RangeSession()
+    /// Senast hämtade väder. Följer med till klockan så att den kan räkna vind med kompassen
+    /// även när telefonen ligger i bagen.
+    var weather: Weather?
 }
 
 /// Det som synkas via iCloud och delas mellan enheter (inte dagens förhållanden).
@@ -199,6 +202,25 @@ struct Weather: Codable, Equatable {
     var direction: Double // grader, varifrån vinden kommer
     var altitude: Double  // m
     var time: Date
+}
+
+extension Weather {
+    /// Vindstyrkan i appens enhet (m/s eller mph).
+    func speed(in unit: Units) -> Double { unit == .yd ? speed / ModelConstants.mph : speed }
+
+    /// Äldre än två timmar – vinden kan ha hunnit ändra sig.
+    var isStale: Bool { -time.timeIntervalSinceNow > 2 * 3600 }
+
+    /// Väderstreck (N, NO, O …) för en riktning i grader.
+    static func compassPoint(_ degrees: Double, _ lang: Lang) -> String {
+        let points = lang == .sv ? ["N", "NO", "O", "SO", "S", "SV", "V", "NV"] : ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+        return points[Int((degrees / 45).rounded()) % 8]
+    }
+
+    /// Varifrån vinden kommer relativt riktningen man står vänd mot (0 = rakt emot, 90 = från höger).
+    static func relativeAngle(wind: Double, heading: Double) -> Double {
+        ((wind - heading).truncatingRemainder(dividingBy: 360) + 360).truncatingRemainder(dividingBy: 360)
+    }
 }
 
 // MARK: - Vindknappar

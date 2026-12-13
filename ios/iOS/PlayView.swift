@@ -158,9 +158,7 @@ struct PlayView: View {
         case .loading: return store.t("wxLoading")
         case .failed: return store.t("wxFail")
         case .loaded(let w):
-            let sv = store.data.settings.lang == .sv
-            let compass = sv ? ["N", "NO", "O", "SO", "S", "SV", "V", "NV"] : ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
-            let dir = compass[Int((w.direction / 45).rounded()) % 8]
+            let dir = Weather.compassPoint(w.direction, store.data.settings.lang)
             let conv: (Double) -> Int = { Int((store.data.settings.unit == .yd ? $0 / ModelConstants.mph : $0).rounded()) }
             let speed = "\(conv(w.speed))" + (w.gust.map { " (\(conv($0)))" } ?? "")
             let time = w.time.formatted(date: .omitted, time: .shortened)

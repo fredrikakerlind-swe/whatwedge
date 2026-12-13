@@ -93,4 +93,24 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(e.wedges[0][.tq], 84)
         XCTAssertNil(e.wedges[1].full)
     }
+
+    func testRelativeWindAngle() {
+        // Vind från syd (180°), man står vänd mot syd → rakt emot.
+        XCTAssertEqual(Weather.relativeAngle(wind: 180, heading: 180), 0, accuracy: 0.0001)
+        // Vind från väst (270°), vänd mot norr → från vänster (270).
+        XCTAssertEqual(Weather.relativeAngle(wind: 270, heading: 0), 270, accuracy: 0.0001)
+        // Vind från nordost (45°), vänd mot nordväst (315°) → från höger (90).
+        XCTAssertEqual(Weather.relativeAngle(wind: 45, heading: 315), 90, accuracy: 0.0001)
+        XCTAssertEqual(Weather.compassPoint(225, .sv), "SV")
+        XCTAssertEqual(Weather.compassPoint(350, .en), "N")
+    }
+
+    func testAppDataWithoutWeatherStillDecodes() throws {
+        var d = AppData()
+        d.weather = nil
+        var json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(d)) as! [String: Any]
+        json.removeValue(forKey: "weather")
+        let decoded = try JSONDecoder().decode(AppData.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertNil(decoded.weather)
+    }
 }
