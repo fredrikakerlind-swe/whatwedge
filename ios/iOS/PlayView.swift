@@ -159,7 +159,7 @@ struct PlayView: View {
         case .failed: return store.t("wxFail")
         case .loaded(let w):
             let dir = Weather.compassPoint(w.direction, store.data.settings.lang)
-            let conv: (Double) -> Int = { Int((store.data.settings.unit == .yd ? $0 / ModelConstants.mph : $0).rounded()) }
+            let conv: (Double) -> Int = { Int(($0 / store.data.settings.wind.toMs).rounded()) }
             let speed = "\(conv(w.speed))" + (w.gust.map { " (\(conv($0)))" } ?? "")
             let time = w.time.formatted(date: .omitted, time: .shortened)
             return String(format: store.t("wxLine"), "\(Int(w.temp.rounded()))°C", speed, e.windUnit, dir, e.fmtAlt(w.altitude), time)
@@ -252,7 +252,7 @@ struct CompassSheet: View {
                         guard let h = location.heading else { return }
                         store.data.cond.windAngle = relAngle(wind: wx.direction, heading: h)
                         store.data.cond.sideKnown = true
-                        store.data.cond.windSpeed = (store.data.settings.unit == .yd ? wx.speed / ModelConstants.mph : wx.speed).rounded()
+                        store.data.cond.windSpeed = wx.speed(in: store.data.settings.wind).rounded()
                         dismiss()
                     }
                     .buttonStyle(.borderedProminent)

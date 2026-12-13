@@ -261,9 +261,12 @@ struct BagView: View {
         let e = store.engine
         Form {
             Section(store.t("settings")) {
-                Picker(store.t("units"), selection: Binding(get: { store.data.settings.unit }, set: { store.setUnit($0) })) {
+                Picker(store.t("distUnit"), selection: Binding(get: { store.data.settings.unit }, set: { store.setUnit($0) })) {
                     Text(store.t("meters")).tag(Units.m)
                     Text(store.t("yards")).tag(Units.yd)
+                }
+                Picker(store.t("windUnit"), selection: Binding(get: { store.data.settings.wind }, set: { store.setWindUnit($0) })) {
+                    ForEach(WindUnit.allCases) { Text($0.label).tag($0) }
                 }
                 numberRow(store.t("refTemp"), $store.data.settings.refTemp)
                 numberRow(store.t("refAlt"), $store.data.settings.refAlt)

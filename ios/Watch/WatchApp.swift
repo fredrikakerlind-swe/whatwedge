@@ -75,7 +75,7 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
             let wx = try await WeatherService.fetch(location: loc)
             data.weather = wx
             data.cond.temp = wx.temp.rounded()
-            data.cond.windSpeed = wx.speed(in: data.settings.unit).rounded()
+            data.cond.windSpeed = wx.speed(in: data.settings.wind).rounded()
             data.cond.alt = (wx.altitude / 10).rounded() * 10
             save()
             weatherFetch = .idle
@@ -89,14 +89,14 @@ final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
         guard let wx = data.weather else { return }
         data.cond.windAngle = Weather.relativeAngle(wind: wx.direction, heading: heading)
         data.cond.sideKnown = true
-        data.cond.windSpeed = wx.speed(in: data.settings.unit).rounded()
+        data.cond.windSpeed = wx.speed(in: data.settings.wind).rounded()
         save()
     }
 
     /// Kort vädertext, t.ex. "6 m/s från SV · kl 09:12".
     var weatherSummary: String? {
         guard let wx = data.weather else { return nil }
-        let speed = "\(Int(wx.speed(in: data.settings.unit).rounded()))"
+        let speed = "\(Int(wx.speed(in: data.settings.wind).rounded()))"
         return Strings.f("wxShort", data.settings.lang, speed, engine.windUnit,
                          Weather.compassPoint(wx.direction, data.settings.lang),
                          wx.time.formatted(date: .omitted, time: .shortened))

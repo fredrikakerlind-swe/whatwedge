@@ -8,6 +8,8 @@ final class EngineTests: XCTestCase {
     private func engine(_ c: Conditions) -> Engine {
         var s = AppSettings()
         s.lang = .sv
+        s.unit = .m          // oberoende av simulatorns region
+        s.windUnit = .ms
         return Engine(settings: s, cond: c)
     }
 
@@ -112,5 +114,24 @@ final class EngineTests: XCTestCase {
         json.removeValue(forKey: "weather")
         let decoded = try JSONDecoder().decode(AppData.self, from: JSONSerialization.data(withJSONObject: json))
         XCTAssertNil(decoded.weather)
+    }
+
+    func testWindUnits() {
+        var s = AppSettings()
+        s.unit = .m
+        s.windUnit = .kmh
+        let e = Engine(settings: s, cond: cond(distance: 70, angle: 0, wind: 18))
+        XCTAssertEqual(e.windMs, 5, accuracy: 0.0001)
+        XCTAssertEqual(e.windUnit, "km/h")
+        s.windUnit = .mph
+        XCTAssertEqual(Engine(settings: s, cond: cond(distance: 70, angle: 0, wind: 10)).windMs, 4.4704, accuracy: 0.0001)
+        // Äldre data utan vindenhet: yards → mph, meter → m/s, som tidigare.
+        s.windUnit = nil
+        s.unit = .yd
+        XCTAssertEqual(s.wind, .mph)
+        s.unit = .m
+        XCTAssertEqual(s.wind, .ms)
+        let w = Weather(temp: 10, speed: 5, gust: nil, direction: 0, altitude: 0, time: Date())
+        XCTAssertEqual(w.speed(in: .kmh), 18, accuracy: 0.0001)
     }
 }

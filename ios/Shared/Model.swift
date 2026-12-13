@@ -62,6 +62,34 @@ enum TargetMode: String, Codable, CaseIterable, Identifiable {
 enum Units: String, Codable, CaseIterable, Identifiable {
     case m, yd
     var id: String { rawValue }
+
+    /// Yards i länder där golfbanor mäts i yards, annars meter.
+    static var regionDefault: Units {
+        ["US", "GB", "IE", "CA"].contains(Locale.current.region?.identifier ?? "") ? .yd : .m
+    }
+}
+
+/// Enhet för vindstyrka. Väder hämtas alltid i m/s och räknas om.
+enum WindUnit: String, Codable, CaseIterable, Identifiable {
+    case ms, kmh, mph
+    var id: String { rawValue }
+
+    var label: String {
+        switch self { case .ms: return "m/s"; case .kmh: return "km/h"; case .mph: return "mph" }
+    }
+
+    /// Hur många m/s en enhet motsvarar.
+    var toMs: Double {
+        switch self { case .ms: return 1; case .kmh: return 1 / 3.6; case .mph: return ModelConstants.mph }
+    }
+
+    /// mph i USA och Storbritannien, m/s i Norden (som svenska väderprognoser), annars km/h.
+    static var regionDefault: WindUnit {
+        let r = Locale.current.region?.identifier ?? ""
+        if ["US", "GB", "IE"].contains(r) { return .mph }
+        if ["SE", "NO", "FI", "DK", "IS"].contains(r) { return .ms }
+        return .kmh
+    }
 }
 
 enum Lang: String, Codable, CaseIterable, Identifiable {
@@ -117,10 +145,18 @@ struct Wedge: Codable, Identifiable, Equatable, Hashable {
 
 struct AppSettings: Codable, Equatable {
     var lang: Lang = Lang.deviceDefault
-    var unit: Units = .m
+    /// Enhet för avstånd (och höjd: meter eller fot).
+    var unit: Units = Units.regionDefault
+    /// Enhet för vind. Saknas i data sparad före vindenheten fanns – då gäller den gamla kopplingen
+    /// (meter → m/s, yards → mph), se `wind`.
+    var windUnit: WindUnit? = WindUnit.regionDefault
     var refTemp: Double = 20
     var refAlt: Double = 0
     var learn: Bool = true
+}
+
+extension AppSettings {
+    var wind: WindUnit { windUnit ?? (unit == .yd ? .mph : .ms) }
 }
 
 struct Conditions: Codable, Equatable {
@@ -206,7 +242,7 @@ struct Weather: Codable, Equatable {
 
 extension Weather {
     /// Vindstyrkan i appens enhet (m/s eller mph).
-    func speed(in unit: Units) -> Double { unit == .yd ? speed / ModelConstants.mph : speed }
+    func speed(in unit: WindUnit) -> Double { speed / unit.toMs }
 
     /// Äldre än två timmar – vinden kan ha hunnit ändra sig.
     var isStale: Bool { -time.timeIntervalSinceNow > 2 * 3600 }

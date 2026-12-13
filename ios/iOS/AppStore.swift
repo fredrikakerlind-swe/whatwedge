@@ -132,8 +132,19 @@ final class AppStore: ObservableObject {
         d.cond.distance = (d.cond.distance * f).rounded()
         d.cond.elev = (d.cond.elev * f).rounded()
         d.range.shots = d.range.shots.map { ($0 * f).rounded() }
-        d.cond.windSpeed = (u == .yd ? d.cond.windSpeed / ModelConstants.mph : d.cond.windSpeed * ModelConstants.mph).rounded()
+        // Lås vindenheten innan avståndet byts, så att vinden inte tolkas om (äldre data saknar egen vindenhet).
+        d.settings.windUnit = d.settings.wind
         d.settings.unit = u
+        data = d
+    }
+
+    /// Byter vindenhet och räknar om den inställda vindstyrkan.
+    func setWindUnit(_ u: WindUnit) {
+        let old = data.settings.wind
+        guard u != old || data.settings.windUnit == nil else { return }
+        var d = data
+        d.cond.windSpeed = (d.cond.windSpeed * old.toMs / u.toMs).rounded()
+        d.settings.windUnit = u
         data = d
     }
 
@@ -161,7 +172,10 @@ final class AppStore: ObservableObject {
     func importJSON(_ s: String) -> Bool {
         guard let raw = s.data(using: .utf8), let e = try? JSONDecoder().decode(WebExport.self, from: raw),
               !e.wedges.isEmpty else { return false }
-        if let u = e.unit { data.settings.unit = u }
+        if let u = e.unit {
+            data.settings.windUnit = data.settings.wind
+            data.settings.unit = u
+        }
         if let t = e.refTemp { data.settings.refTemp = t }
         if let a = e.refAlt { data.settings.refAlt = a }
         data.wedges = e.wedges
@@ -195,7 +209,7 @@ final class AppStore: ObservableObject {
             weather = .loaded(wx)
             data.weather = wx
             data.cond.temp = wx.temp.rounded()
-            data.cond.windSpeed = (data.settings.unit == .yd ? wx.speed / ModelConstants.mph : wx.speed).rounded()
+            data.cond.windSpeed = wx.speed(in: data.settings.wind).rounded()
             data.cond.alt = (wx.altitude / 10).rounded() * 10
         } catch {
             weather = .failed

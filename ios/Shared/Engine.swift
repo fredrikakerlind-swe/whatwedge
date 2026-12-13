@@ -48,7 +48,7 @@ struct Engine {
     private static func rad(_ d: Double) -> Double { d * .pi / 180 }
 
     // MARK: Enheter
-    var windMs: Double { settings.unit == .yd ? cond.windSpeed * ModelConstants.mph : cond.windSpeed }
+    var windMs: Double { cond.windSpeed * settings.wind.toMs }
     /// > 0 motvind, < 0 medvind (m/s)
     var headMs: Double { windMs * cos(Self.rad(cond.windAngle)) }
     /// > 0 vind från höger (m/s)
@@ -137,7 +137,7 @@ struct Engine {
 
     // MARK: Formatering
     var dUnit: String { settings.unit == .yd ? "yd" : "m" }
-    var windUnit: String { settings.unit == .yd ? "mph" : "m/s" }
+    var windUnit: String { settings.wind.label }
 
     func fmt(_ v: Double) -> String { "\(Int(v.rounded())) \(dUnit)" }
 
