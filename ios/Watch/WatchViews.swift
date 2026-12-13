@@ -1,40 +1,90 @@
 import SwiftUI
 import WatchKit
 
-/// Huvudvy: vrid på Digital Crown för avståndet, se bästa wedgarna direkt under.
+/// Huvudvy i två sidor som man sveper mellan i sidled:
+/// 1. Avståndet (styrs med Digital Crown, ingen rullning som konkurrerar om kronan) och de två bästa valen.
+/// 2. Alla alternativ samt vind, läge och carry/totalt.
 struct WatchMainView: View {
     @EnvironmentObject var store: WatchStore
     @State private var crown: Double = 72
     @State private var logTarget: Prediction?
+    @State private var page = 0
+    @FocusState private var crownFocused: Bool
 
     var body: some View {
-        let e = store.engine
-        let opts = Array(e.options(store.data.wedges).prefix(3))
-        ScrollView {
-            VStack(spacing: 8) {
-                // Avstånd – fokuserbar så att kronan styr siffran i stället för att scrolla.
-                VStack(spacing: 0) {
-                    Text("\(Int(crown))")
-                        .font(.system(size: 44, weight: .heavy, design: .rounded).monospacedDigit())
-                        .foregroundStyle(Theme.accent)
-                    Text(e.cond.elev == 0 ? e.dUnit : "\(e.dUnit) · \(e.t("playsAs").lowercased()) \(e.fmt(e.playsAs))")
-                        .font(.caption2).foregroundStyle(Theme.muted)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 4)
-                .background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
-                .focusable()
-                .digitalCrownRotation($crown, from: 5, through: 250, by: 1, sensitivity: .medium,
-                                      isContinuous: false, isHapticFeedbackEnabled: true)
+        TabView(selection: $page) {
+            distancePage.tag(0)
+            morePage.tag(1)
+        }
+        .tabViewStyle(.page)
+        .navigationTitle("WhatWedge")
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            crown = store.data.cond.distance
+            crownFocused = true
+        }
+        .onChange(of: page) { _, p in if p == 0 { crownFocused = true } }
+        .onChange(of: crown) { _, v in
+            let d = v.rounded()
+            if d != store.data.cond.distance { store.data.cond.distance = d; store.save() }
+        }
+        .onChange(of: store.data.cond.distance) { _, v in if v != crown.rounded() { crown = v } }
+        .onChange(of: store.data.cond.mode) { _, _ in store.save() }
+        .sheet(item: $logTarget) { p in WatchLogView(prediction: p) }
+    }
 
-                if opts.isEmpty {
-                    Text(store.t("noWedges")).font(.footnote).foregroundStyle(Theme.muted)
-                }
+    // MARK: Sida 1 – avstånd + bästa valen
+
+    private var distancePage: some View {
+        let e = store.engine
+        let opts = Array(e.options(store.data.wedges).prefix(2))
+        return VStack(spacing: 6) {
+            VStack(spacing: 0) {
+                Text("\(Int(crown.rounded()))")
+                    .font(.system(size: 46, weight: .heavy, design: .rounded).monospacedDigit())
+                    .foregroundStyle(Theme.accent)
+                    .contentTransition(.numericText())
+                Text(e.cond.elev == 0 ? e.dUnit : "\(e.dUnit) · \(e.t("playsAs").lowercased()) \(e.fmt(e.playsAs))")
+                    .font(.caption2).foregroundStyle(Theme.muted)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 2)
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(crownFocused ? Theme.accent.opacity(0.6) : .clear, lineWidth: 1.5))
+            .focusable(true)
+            .focused($crownFocused)
+            .digitalCrownRotation($crown, from: 5, through: 250, by: 1, sensitivity: .medium,
+                                  isContinuous: false, isHapticFeedbackEnabled: true)
+            .onTapGesture { crownFocused = true }
+
+            if opts.isEmpty {
+                Text(store.t("noWedges")).font(.footnote).foregroundStyle(Theme.muted)
+            }
+            ForEach(Array(opts.enumerated()), id: \.element.id) { i, p in
+                Button { logTarget = p } label: { WatchOptionRow(p: p, engine: e, isBest: i == 0) }
+                    .buttonStyle(.plain)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 2)
+    }
+
+    // MARK: Sida 2 – fler alternativ och förhållanden
+
+    private var morePage: some View {
+        let e = store.engine
+        let opts = Array(e.options(store.data.wedges).prefix(4))
+        return List {
+            Section {
                 ForEach(Array(opts.enumerated()), id: \.element.id) { i, p in
                     Button { logTarget = p } label: { WatchOptionRow(p: p, engine: e, isBest: i == 0) }
                         .buttonStyle(.plain)
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets(top: 2, leading: 0, bottom: 2, trailing: 0))
                 }
+            } header: { Text(store.t("options")) }
 
+            Section {
                 NavigationLink { WatchWindView() } label: {
                     Label("\(store.t("wind")): \(e.cond.windSpeed == 0 ? "0" : "\(Int(e.cond.windSpeed)) \(e.windUnit) \(e.windText().lowercased())")",
                           systemImage: WindDir.nearest(to: e.cond.windAngle).symbol)
@@ -49,15 +99,8 @@ struct WatchMainView: View {
                     Text(store.t("modeTotal")).tag(TargetMode.total)
                 }
                 .font(.footnote)
-                .frame(height: 50)
-            }
+            } header: { Text(store.t("settings")) }
         }
-        .navigationTitle("WhatWedge")
-        .onAppear { crown = store.data.cond.distance }
-        .onChange(of: crown) { _, v in store.data.cond.distance = v.rounded(); store.save() }
-        .onChange(of: store.data.cond.distance) { _, v in if v != crown.rounded() { crown = v } }
-        .onChange(of: store.data.cond.mode) { _, _ in store.save() }
-        .sheet(item: $logTarget) { p in WatchLogView(prediction: p) }
     }
 }
 
