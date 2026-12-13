@@ -4,8 +4,8 @@ import Foundation
 enum ModelConstants {
     static let tempPerDeg = 0.0015      // carry +0,15 % per °C över referensen
     static let altPer100m = 0.0065      // carry +0,65 % per 100 m höjd över havet
-    static let headPerMs = 0.020        // motvind: −2,0 % per m/s (50°, full sving)
-    static let tailPerMs = 0.010        // medvind: +1,0 % per m/s
+    static let headPerMs = 0.0224       // motvind: −2,24 % per m/s ≈ 1 % per mph (50°, full sving)
+    static let tailPerMs = 0.0112       // medvind: +1,12 % per m/s ≈ 0,5 % per mph
     static let loftPerDeg = 0.025       // varje grad loft över 50° gör vinden 2,5 % mer verksam
     static let driftPerMs = 0.010       // sidvind: drift ≈ 1 % av carry per m/s
     static let rollTailPerMs = 0.06

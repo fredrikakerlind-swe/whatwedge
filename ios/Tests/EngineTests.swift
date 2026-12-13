@@ -41,26 +41,26 @@ final class EngineTests: XCTestCase {
         ], learned: 81)
     }
 
-    func testHeadwindPrefersLowerLoft() {
+    func testHeadwind() {
         check(cond(distance: 80, angle: 0, wind: 6), [
-            (1, .tq, 77.656, 5.04, 4.072), (2, .full, 83.6, 2.8, 6), (4, .full, 72.044, 2.1, 10.596),
-        ], learned: 84)
+            (2, .full, 82.232, 2.8, 4.632), (1, .tq, 76.77472, 5.04, 4.95328), (4, .full, 70.72928, 2.1, 11.91072),
+        ], learned: 92)
     }
 
     func testMixedConditionsWithRoll() {
         check(cond(distance: 80, angle: 50, sideKnown: true, wind: 6, elev: 3, temp: 9, alt: 410,
                    lie: .light, green: .firm, mode: .total), [
-            (4, .full, 74.394333, 6.174802, 4.127824),
-            (2, .tq, 69.842584, 9.879684, 4.511885),
-            (1, .half, 57.983886, 17.289447, 8.629141),
+            (4, .full, 73.56664, 6.174802, 4.955517),
+            (2, .tq, 69.291393, 9.879684, 5.063076),
+            (1, .half, 57.655075, 17.289447, 8.957952),
         ], learned: 82)
     }
 
     func testTailwindWetSoft() {
         check(cond(distance: 60, angle: 180, wind: 5, elev: -2, temp: 25, lie: .wet, green: .soft, mode: .total), [
-            (2, .half, 55.497004, 2.184, 0.318996),
-            (6, .tq, 56.330131, 0.936, 0.733869),
-            (1, .half, 62.363338, 3.276, 7.639338),
+            (2, .half, 55.70663, 2.184, 0.10937),
+            (6, .tq, 56.639732, 0.936, 0.424268),
+            (1, .half, 62.576013, 3.276, 7.852013),
         ], learned: 54)
     }
 

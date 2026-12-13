@@ -27,8 +27,8 @@ carry      = grund × temp × höjd × läge × vind
 temp       = 1 + 0,0015 × (T − T_ref)
 höjd       = 1 + 0,0065 × (h − h_ref) / 100 m
 läge       : fairway 1 · lätt ruff 0,97 · tjock ruff 0,85 · bunker 0,93 · blött 0,97
-vind (mot) = 1 − 0,020 × v × loftfaktor × svingfaktor
-vind (med) = 1 + 0,010 × v × loftfaktor × svingfaktor
+vind (mot) = 1 − 0,0224 × v × loftfaktor × svingfaktor
+vind (med) = 1 + 0,0112 × v × loftfaktor × svingfaktor
 v          = vindstyrka (m/s) × cos(vinkel mot slagriktningen)
 loftfaktor = 1 + 0,025 × (loft − 50)
 svingfaktor: halv 0,65 · ¾ 0,8 · full 1,0

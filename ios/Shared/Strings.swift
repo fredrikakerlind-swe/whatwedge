@@ -107,8 +107,8 @@ enum Strings {
         `carry = grund × temp × höjd × läge × vind`
         `temp = 1 + 0,0015 × (T − Tref)`
         `höjd = 1 + 0,0065 × (h − href) / 100`
-        `vind (mot) = 1 − 0,020 × v × loftfaktor × svingfaktor`
-        `vind (med) = 1 + 0,010 × v × loftfaktor × svingfaktor`
+        `vind (mot) = 1 − 0,0224 × v × loftfaktor × svingfaktor`
+        `vind (med) = 1 + 0,0112 × v × loftfaktor × svingfaktor`
         `loftfaktor = 1 + 0,025 × (loft − 50)`
         `svingfaktor: halv 0,65 · ¾ 0,8 · full 1,0`
         `spelar som = avstånd + höjdskillnad`
@@ -213,8 +213,8 @@ enum Strings {
         `carry = base × temp × altitude × lie × wind`
         `temp = 1 + 0.0015 × (T − Tref)`
         `altitude = 1 + 0.0065 × (h − href) / 100 m`
-        `wind (into) = 1 − 0.020 × v × loft factor × swing factor`
-        `wind (down) = 1 + 0.010 × v × loft factor × swing factor`
+        `wind (into) = 1 − 0.0224 × v × loft factor × swing factor`
+        `wind (down) = 1 + 0.0112 × v × loft factor × swing factor`
         `loft factor = 1 + 0.025 × (loft − 50)`
         `swing factor: half 0.65 · ¾ 0.8 · full 1.0`
         `plays as = distance + elevation`

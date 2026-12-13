@@ -327,8 +327,8 @@ const SWING_CLOCK = { half: 9, tq: 10.5, full: 11.98 }; // klocksystemet
 const MODEL = {
   tempPerDeg: 0.0015,      // carry +0,15 % per °C över referenstemperaturen
   altPer100m: 0.0065,      // carry +0,65 % per 100 m höjd över havet (tunnare luft)
-  headPerMs: 0.020,        // motvind: −2,0 % per m/s (50°, full sving)
-  tailPerMs: 0.010,        // medvind: +1,0 % per m/s
+  headPerMs: 0.0224,       // motvind: −2,24 % per m/s ≈ 1 % per mph (50°, full sving)
+  tailPerMs: 0.0112,       // medvind: +1,12 % per m/s ≈ 0,5 % per mph
   loftPerDeg: 0.025,       // varje grad loft över 50° gör vinden 2,5 % mer verksam
   swingMult: { half: 0.65, tq: 0.8, full: 1.0 },
   driftPerMs: 0.010,       // sidvind: drift ≈ 1 % av carry per m/s
@@ -440,8 +440,8 @@ const I18N = {
       temp = 1 + 0,0015 × (T − T<sub>ref</sub>)<br>
       höjd = 1 + 0,0065 × (h − h<sub>ref</sub>) / 100<br>
       läge: fairway 1 · lätt ruff 0,97 · tjock ruff 0,85 · bunker 0,93 · blött 0,97<br>
-      vind (mot) = 1 − 0,020 × v × loftfaktor × svingfaktor<br>
-      vind (med) = 1 + 0,010 × v × loftfaktor × svingfaktor<br>
+      vind (mot) = 1 − 0,0224 × v × loftfaktor × svingfaktor<br>
+      vind (med) = 1 + 0,0112 × v × loftfaktor × svingfaktor<br>
       v = vindstyrka (m/s) × cos(vinkel mot slagriktningen)<br>
       loftfaktor = 1 + 0,025 × (loft − 50)<br>
       svingfaktor: halv 0,65 · ¾ 0,8 · full 1,0<br>
@@ -538,8 +538,8 @@ const I18N = {
       temp = 1 + 0.0015 × (T − T<sub>ref</sub>)<br>
       altitude = 1 + 0.0065 × (h − h<sub>ref</sub>) / 100 m<br>
       lie: fairway 1 · light rough 0.97 · heavy rough 0.85 · bunker 0.93 · wet 0.97<br>
-      wind (into) = 1 − 0.020 × v × loft factor × swing factor<br>
-      wind (down) = 1 + 0.010 × v × loft factor × swing factor<br>
+      wind (into) = 1 − 0.0224 × v × loft factor × swing factor<br>
+      wind (down) = 1 + 0.0112 × v × loft factor × swing factor<br>
       v = wind speed (m/s) × cos(angle to the target line)<br>
       loft factor = 1 + 0.025 × (loft − 50)<br>
       swing factor: half 0.65 · ¾ 0.8 · full 1.0<br>
