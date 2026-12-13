@@ -54,6 +54,22 @@ struct ContentView: View {
 }
 
 extension View {
+    /// Sifferknappsatsen saknar returtangent – utan detta går tangentbordet inte att stänga.
+    /// Lägger till "Klar" ovanför tangentbordet och låter en dragning i listan stänga det.
+    func keyboardDoneButton(_ title: String) -> some View {
+        self
+            .scrollDismissesKeyboard(.interactively)
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button(title) {
+                        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                    }
+                    .fontWeight(.semibold)
+                }
+            }
+    }
+
     func toastOverlay(_ message: String?, bottom: CGFloat) -> some View {
         overlay(alignment: .bottom) {
             if let msg = message {
@@ -293,6 +309,7 @@ struct BagView: View {
         }
         .scrollContentBackground(.hidden)
         .background(Theme.bg)
+        .keyboardDoneButton(store.t("done"))
     }
 
     private func wedgeRow(_ w: Binding<Wedge>, _ e: Engine) -> some View {
@@ -394,6 +411,7 @@ struct SettingsView: View {
         .confirmationDialog(store.t("resetConfirm"), isPresented: $confirmReset, titleVisibility: .visible) {
             Button(store.t("reset"), role: .destructive) { store.reset() }
         }
+        .keyboardDoneButton(store.t("done"))
     }
 
     private func numberRow(_ label: String, _ value: Binding<Double>) -> some View {
