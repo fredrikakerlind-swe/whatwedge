@@ -1,13 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#14532d"/>
-  <ellipse cx="262" cy="404" rx="178" ry="30" fill="#22c55e" opacity=".35"/>
-  <!-- Wedge-klubbhuvud: hosel som fortsättning på första W:ets vänstra streck -->
-  <path d="M146 206 L136 150 Q134 136 122 134 L82 128 Q62 125 62 146 L66 178 Q70 196 90 198 L130 204 Z" fill="#e5e7eb"/>
-  <path d="M84 146 L120 151 M85 162 L122 167 M87 178 L124 183" stroke="#9ca3af" stroke-width="5" stroke-linecap="round"/>
-  <!-- Flaggstång och flagga: fortsättning på andra W:ets högra streck -->
-  <line x1="408" y1="200" x2="423" y2="96" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
-  <path d="M422 100 L470 120 L418 142 Z" fill="#facc15"/>
-  <!-- WW ihopsatt: nio punkter, mittentoppen delas av båda W -->
-  <polyline points="142,200 172,384 208,262 240,384 274,222 308,384 342,262 374,384 406,200"
-    fill="none" stroke="#fff" stroke-width="32" stroke-linejoin="round" stroke-linecap="round"/>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde047"/><stop offset="1" stop-color="#eab308"/></linearGradient></defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g transform="translate(256 262) scale(0.86) translate(-290 -255)">
+    <!-- skugga/green under bokstäverna -->
+    <ellipse cx="274" cy="404" rx="178" ry="30" fill="#14532d" opacity=".18"/>
+    <!-- WW ihopsatt: nio punkter, mittentoppen delas av båda W -->
+    <polyline points="142,200 172,384 208,262 240,384 274,222 308,384 342,262 374,384 406,200"
+      fill="none" stroke="#14532d" stroke-width="32" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- flaggstången fortsätter rakt upp från andra W:ets högra streck -->
+    <line x1="406" y1="204" x2="406" y2="90" stroke="#14532d" stroke-width="11" stroke-linecap="round"/>
+    <path d="M406 90 L464 113 L406 138 Z" fill="#dc2626"/>
+  </g>
 </svg>

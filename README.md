@@ -39,4 +39,4 @@ inlärning  : grundvärde flyttas 30 % mot observerat värde, max ±10 % per sla
 
 ## Ikon
 
-`icon.svg` – två ihopsatta W där första W:ets vänstra streck bär ett wedge-klubbhuvud och andra W:ets högra streck en flagga. PNG-varianterna (`icon-192.png`, `icon-512.png`, `apple-touch-icon.png`) är renderade från SVG:n.
+`icon.svg` – två ihopsatta mörkgröna W på gul botten, där andra W:ets högra streck fortsätter upp som flaggstång med en röd flagga, och en skugga under bokstäverna. PNG-varianterna (`icon-192.png`, `icon-512.png`, `apple-touch-icon.png`) är renderade från SVG:n.
