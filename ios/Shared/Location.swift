@@ -13,6 +13,7 @@ final class LocationService: NSObject, ObservableObject, CLLocationManagerDelega
     @Published var headingAccuracy: Double?
 
     private let manager = CLLocationManager()
+    private var wantsHeading = false
     private var pending: CheckedContinuation<CLLocation, Error>?
 
     enum LocationError: Error { case denied, unavailable }
@@ -50,19 +51,38 @@ final class LocationService: NSObject, ObservableObject, CLLocationManagerDelega
 
     func startHeading() {
         heading = nil
+        headingAccuracy = nil
+        wantsHeading = true
         if manager.authorizationStatus == .notDetermined { manager.requestWhenInUseAuthorization() }
-        manager.startUpdatingHeading()
+        beginHeadingUpdates()
     }
 
-    func stopHeading() { manager.stopUpdatingHeading() }
+    func stopHeading() {
+        wantsHeading = false
+        manager.stopUpdatingHeading()
+        #if os(watchOS)
+        manager.stopUpdatingLocation()
+        #endif
+    }
+
+    private func beginHeadingUpdates() {
+        manager.startUpdatingHeading()
+        #if os(watchOS)
+        // Klockan levererar kompassriktning pålitligare (och med geografisk nord) när platsen också uppdateras.
+        manager.startUpdatingLocation()
+        #endif
+    }
 
     // MARK: CLLocationManagerDelegate
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        guard pending != nil else { return }
         switch manager.authorizationStatus {
-        case .authorizedWhenInUse, .authorizedAlways: manager.requestLocation()
-        case .denied, .restricted: finish(.failure(LocationError.denied))
+        case .authorizedWhenInUse, .authorizedAlways:
+            // Starta om kompassen om den begärdes innan användaren hunnit svara på frågan om plats.
+            if wantsHeading { beginHeadingUpdates() }
+            if pending != nil { manager.requestLocation() }
+        case .denied, .restricted:
+            finish(.failure(LocationError.denied))
         default: break
         }
     }

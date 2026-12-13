@@ -238,6 +238,12 @@ struct WatchCompassView: View {
                         let probe = Engine(settings: store.data.settings,
                                            cond: { var c = store.data.cond; c.windAngle = rel; c.sideKnown = true; return c }())
                         Text(probe.windText()).font(.headline).multilineTextAlignment(.center)
+                        if let h = location.heading {
+                            // Visar att kompassen lever: siffran ska ändras när du vrider dig.
+                            Text("\(Int(h))° \(Weather.compassPoint(h, store.data.settings.lang))"
+                                 + (location.headingAccuracy.map { " · ±\(Int($0))°" } ?? ""))
+                                .font(.caption2.monospacedDigit()).foregroundStyle(Theme.muted)
+                        }
                     } else {
                         Text(store.t(timedOut || !location.headingAvailable ? "noCompass" : "compassWait"))
                             .font(.footnote).foregroundStyle(Theme.muted)
