@@ -20,7 +20,7 @@ Kör `xcodegen` igen efter att filer lagts till eller tagits bort. `.xcodeproj` 
 | Mapp | Innehåll |
 | --- | --- |
 | `Shared/` | Modell, beräkningar (`Engine`), texter på svenska/engelska, urtavlan – används av både iPhone och klocka |
-| `iOS/` | iPhone-appen: Spela, Matris, Träna, Bagen, Info, väder, kompass, iCloud-synk |
+| `iOS/` | iPhone-appen: Spela, Matris, Träna, Bagen, Info, inställningar (kugghjulet), väder, kompass, iCloud-synk |
 | `Watch/` | Klockappen: avstånd med Digital Crown, tre bästa alternativen, vind, läge, logga slag |
 | `Tests/` | Enhetstester med facit från webbversionen |
 
@@ -29,7 +29,7 @@ Kör `xcodegen` igen efter att filer lagts till eller tagits bort. `.xcodeproj` 
 - Allt från webbversionen: wedge-matris, vind (med kompass), temperatur, höjd över havet, läge, carry/inkl. rull, logga slag och lär, rangeläge.
 - **Apple Watch:** vrid Digital Crown för avståndet, se de tre bästa alternativen, byt vind och läge, logga slaget efteråt (skickas till telefonen som justerar bagen).
 - **iCloud:** bagen, inställningarna och loggen synkas mellan dina enheter (iCloud key-value store).
-- **Flytta från webbappen:** i webbappen, Bagen → Exportera. I iPhone-appen, Bagen → Klistra in bag.
+- **Flytta från webbappen:** i webbappen, Bagen → Exportera. I iPhone-appen, kugghjulet ⚙︎ → Klistra in bag.
 - Väder från Open-Meteo (ingen nyckel), kompass via CoreLocation (geografisk nord).
 
 ## Om något strular

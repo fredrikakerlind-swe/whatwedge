@@ -80,7 +80,8 @@ enum Strings {
         1. Gå till **Bagen** och slå på de wedgear du har med.
         2. Fyll i carry för **halv**, **¾** och **full** sving, samt ungefär hur mycket bollen rullar.
         3. Saknar du mätningar? Fyll i full längd och tryck **Fyll i saknade**, eller använd **Träna → Rangeläge**.
-        4. Tryck **Hämta väder** under Spela. Då fylls temperatur, vindstyrka och höjd över havet i.
+        4. Tryck **Hämta väder** under Spela. Då fylls temperatur, vindstyrka och höjd över havet i – och klockan får vädret, så telefonen kan ligga i bagen.
+        5. Språk, enheter (meter/yards, m/s, km/h eller mph) och export finns under kugghjulet ⚙︎ uppe till höger.
 
         ## På banan
         1. Mät avståndet till flaggan och skriv in det – eller vrid på Digital Crown på klockan.
@@ -184,7 +185,8 @@ enum Strings {
         1. Open **Bag** and switch on the wedges you carry.
         2. Enter carry for a **half**, **¾** and **full** swing, and roughly how much the ball rolls.
         3. Missing numbers? Enter the full distance and tap **Fill in missing**, or use **Practice → Range mode**.
-        4. Tap **Get weather** on Play to fill in temperature, wind speed and altitude.
+        4. Tap **Get weather** on Play to fill in temperature, wind speed and altitude – the watch gets the weather too, so the phone can stay in the bag.
+        5. Language, units (meters/yards, m/s, km/h or mph) and export are under the gear ⚙︎ at the top right.
 
         ## On the course
         1. Measure the distance to the pin and type it in – or turn the Digital Crown on your watch.

@@ -5,49 +5,68 @@ import UIKit
 
 struct ContentView: View {
     @EnvironmentObject var store: AppStore
+    @State private var showSettings = false
 
     var body: some View {
         TabView {
-            tab(PlayView(), "tabPlay", "flag.fill")
-            tab(MatrixView(), "tabMatrix", "square.grid.3x3.fill")
-            tab(RangeView(), "tabRange", "target")
-            tab(BagView(), "tabBag", "bag.fill")
-            tab(InfoView(), "tabHelp", "info.circle.fill")
+            tab(PlayView(), "tabPlay", Image(systemName: "flag.fill"))
+            tab(MatrixView(), "tabMatrix", Image(systemName: "square.grid.3x3.fill"))
+            tab(RangeView(), "tabRange", Image(systemName: "target"))
+            tab(BagView(), "tabBag", Image("GolfBag"))
+            tab(InfoView(), "tabHelp", Image(systemName: "info.circle.fill"))
+        }
+        .sheet(isPresented: $showSettings) {
+            NavigationStack {
+                SettingsView()
+                    .navigationTitle(store.t("settings"))
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button(store.t("done")) { showSettings = false }
+                        }
+                    }
+            }
+            .toastOverlay(store.toast, bottom: 30)   // t.ex. "Kopierat" vid export syns även i arket
+            .tint(Theme.accent)
+            .preferredColorScheme(.dark)
         }
         .tint(Theme.accent)
         .preferredColorScheme(.dark)
-        .overlay(alignment: .bottom) {
-            if let msg = store.toast {
-                Text(msg)
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(.black)
-                    .padding(.horizontal, 16).padding(.vertical, 10)
-                    .background(Theme.accent, in: RoundedRectangle(cornerRadius: 12))
-                    .padding(.bottom, 90)
-                    .transition(.opacity)
-            }
-        }
-        .animation(.easeInOut, value: store.toast)
+        .toastOverlay(store.toast, bottom: 90)
     }
 
-    private func tab<V: View>(_ view: V, _ key: String, _ symbol: String) -> some View {
+    private func tab<V: View>(_ view: V, _ key: String, _ icon: Image) -> some View {
         NavigationStack {
             view
                 .navigationTitle(key == "tabPlay" ? "WhatWedge" : store.t(key))
                 .navigationBarTitleDisplayMode(key == "tabPlay" ? .inline : .large)
                 .toolbar {
+                    // Inställningar (språk, enheter, referensvärden, export) nås från alla flikar.
                     ToolbarItem(placement: .topBarTrailing) {
-                        Picker("", selection: $store.data.settings.lang) {
-                            Text("SV").tag(Lang.sv)
-                            Text("EN").tag(Lang.en)
-                        }
-                        .pickerStyle(.segmented)
-                        .frame(width: 96)
+                        Button { showSettings = true } label: { Image(systemName: "gearshape") }
+                            .accessibilityLabel(store.t("settings"))
                     }
                 }
                 .toolbarBackground(Theme.bg, for: .navigationBar)
         }
-        .tabItem { Label(store.t(key), systemImage: symbol) }
+        .tabItem { Label { Text(store.t(key)) } icon: { icon } }
+    }
+}
+
+extension View {
+    func toastOverlay(_ message: String?, bottom: CGFloat) -> some View {
+        overlay(alignment: .bottom) {
+            if let msg = message {
+                Text(msg)
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(.black)
+                    .padding(.horizontal, 16).padding(.vertical, 10)
+                    .background(Theme.accent, in: RoundedRectangle(cornerRadius: 12))
+                    .padding(.bottom, bottom)
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut, value: message)
     }
 }
 
@@ -255,29 +274,10 @@ struct RangeView: View {
 
 struct BagView: View {
     @EnvironmentObject var store: AppStore
-    @State private var confirmReset = false
 
     var body: some View {
         let e = store.engine
         Form {
-            Section(store.t("settings")) {
-                Picker(store.t("distUnit"), selection: Binding(get: { store.data.settings.unit }, set: { store.setUnit($0) })) {
-                    Text(store.t("meters")).tag(Units.m)
-                    Text(store.t("yards")).tag(Units.yd)
-                }
-                Picker(store.t("windUnit"), selection: Binding(get: { store.data.settings.wind }, set: { store.setWindUnit($0) })) {
-                    ForEach(WindUnit.allCases) { Text($0.label).tag($0) }
-                }
-                numberRow(store.t("refTemp"), $store.data.settings.refTemp)
-                numberRow(store.t("refAlt"), $store.data.settings.refAlt)
-                Toggle(isOn: $store.data.settings.learn) {
-                    VStack(alignment: .leading) {
-                        Text(store.t("learn"))
-                        Text(store.t("learnHelp")).font(.caption).foregroundStyle(Theme.muted)
-                    }
-                }
-            }
-
             Section {
                 ForEach($store.data.wedges) { $w in
                     wedgeRow($w, e)
@@ -290,38 +290,9 @@ struct BagView: View {
             } footer: {
                 Text(store.t("bagHelp") + "\n\n" + store.t("estimateHelp"))
             }
-
-            Section {
-                Button { UIPasteboard.general.string = store.exportJSON(); store.showToast(store.t("copied")) } label: {
-                    Label(store.t("export"), systemImage: "doc.on.doc")
-                }
-                Button {
-                    if !store.importJSON(UIPasteboard.general.string ?? "") { store.showToast(store.t("importFail")) }
-                    else { store.showToast(store.t("saved")) }
-                } label: {
-                    Label(store.t("import"), systemImage: "doc.on.clipboard")
-                }
-                Button(store.t("reset"), role: .destructive) { confirmReset = true }
-            } footer: {
-                Text(store.t("importHelp"))
-            }
         }
         .scrollContentBackground(.hidden)
         .background(Theme.bg)
-        .confirmationDialog(store.t("resetConfirm"), isPresented: $confirmReset, titleVisibility: .visible) {
-            Button(store.t("reset"), role: .destructive) { store.reset() }
-        }
-    }
-
-    private func numberRow(_ label: String, _ value: Binding<Double>) -> some View {
-        HStack {
-            Text(label)
-            Spacer()
-            TextField("", text: value.asText())
-                .keyboardType(.numbersAndPunctuation)
-                .multilineTextAlignment(.trailing)
-                .frame(width: 70)
-        }
     }
 
     private func wedgeRow(_ w: Binding<Wedge>, _ e: Engine) -> some View {
@@ -365,6 +336,77 @@ struct BagView: View {
                 .textFieldStyle(.roundedBorder)
         }
     }
+}
+
+// MARK: - Inställningar
+
+struct SettingsView: View {
+    @EnvironmentObject var store: AppStore
+    @State private var confirmReset = false
+
+    var body: some View {
+        Form {
+            Section {
+                Picker(store.t("language"), selection: $store.data.settings.lang) {
+                    Text("Svenska").tag(Lang.sv)
+                    Text("English").tag(Lang.en)
+                }
+            }
+
+            Section(store.t("units")) {
+                Picker(store.t("distUnit"), selection: Binding(get: { store.data.settings.unit }, set: { store.setUnit($0) })) {
+                    Text(store.t("meters")).tag(Units.m)
+                    Text(store.t("yards")).tag(Units.yd)
+                }
+                Picker(store.t("windUnit"), selection: Binding(get: { store.data.settings.wind }, set: { store.setWindUnit($0) })) {
+                    ForEach(WindUnit.allCases) { Text($0.label).tag($0) }
+                }
+            }
+
+            Section {
+                numberRow(store.t("refTemp"), $store.data.settings.refTemp)
+                numberRow(store.t("refAlt"), $store.data.settings.refAlt)
+                Toggle(isOn: $store.data.settings.learn) {
+                    VStack(alignment: .leading) {
+                        Text(store.t("learn"))
+                        Text(store.t("learnHelp")).font(.caption).foregroundStyle(Theme.muted)
+                    }
+                }
+            }
+
+            Section {
+                Button { UIPasteboard.general.string = store.exportJSON(); store.showToast(store.t("copied")) } label: {
+                    Label(store.t("export"), systemImage: "doc.on.doc")
+                }
+                Button {
+                    if !store.importJSON(UIPasteboard.general.string ?? "") { store.showToast(store.t("importFail")) }
+                    else { store.showToast(store.t("saved")) }
+                } label: {
+                    Label(store.t("import"), systemImage: "doc.on.clipboard")
+                }
+                Button(store.t("reset"), role: .destructive) { confirmReset = true }
+            } footer: {
+                Text(store.t("importHelp"))
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(Theme.bg)
+        .confirmationDialog(store.t("resetConfirm"), isPresented: $confirmReset, titleVisibility: .visible) {
+            Button(store.t("reset"), role: .destructive) { store.reset() }
+        }
+    }
+
+    private func numberRow(_ label: String, _ value: Binding<Double>) -> some View {
+        HStack {
+            Text(label)
+            Spacer()
+            TextField("", text: value.asText())
+                .keyboardType(.numbersAndPunctuation)
+                .multilineTextAlignment(.trailing)
+                .frame(width: 70)
+        }
+    }
+
 }
 
 // MARK: - Info
