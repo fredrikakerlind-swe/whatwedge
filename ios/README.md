@@ -5,7 +5,7 @@ SwiftUI-version av WhatWedge med samma beräkningsmodell som webbappen (testerna
 ## Kom igång
 
 1. Installera XcodeGen (en gång): `brew install xcodegen`
-2. Öppna `project.yml` och ändra:
+2. Paket-ID och team är redan ifyllda i `project.yml`. Bygger du med ett annat utvecklarkonto, ändra:
    - `APP_BUNDLE_ID` till ett eget id, t.ex. `se.dittnamn.whatwedge`
    - `DEVELOPMENT_TEAM` till ditt Team ID (Xcode → Settings → Accounts → ditt team)
 3. Generera projektet: `cd ios && xcodegen`

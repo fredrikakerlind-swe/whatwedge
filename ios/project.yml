@@ -1,7 +1,7 @@
 # Xcode-projektet genereras från den här filen med XcodeGen:
 #   brew install xcodegen
 #   cd ios && xcodegen
-# Öppna sedan WhatWedge.xcodeproj. Ändra APP_BUNDLE_ID och DEVELOPMENT_TEAM nedan först.
+# Öppna sedan WhatWedge.xcodeproj. Bygger du appen med ett eget utvecklarkonto: ändra APP_BUNDLE_ID och DEVELOPMENT_TEAM nedan.
 name: WhatWedge
 
 options:
@@ -13,8 +13,8 @@ options:
 
 settings:
   base:
-    APP_BUNDLE_ID: se.example.whatwedge   # <- byt till ditt eget, t.ex. se.dittnamn.whatwedge
-    DEVELOPMENT_TEAM: ""                   # <- ditt Team ID (Xcode → Settings → Accounts)
+    APP_BUNDLE_ID: se.fredrikakerlind.whatwedge
+    DEVELOPMENT_TEAM: 38UG9C5Z6B
     CODE_SIGN_STYLE: Automatic
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
