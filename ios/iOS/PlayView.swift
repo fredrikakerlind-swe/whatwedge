@@ -29,14 +29,8 @@ struct PlayView: View {
             }
             .padding(14)
         }
-        .scrollDismissesKeyboard(.interactively)
         .background(Theme.bg)
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button(store.t("done")) { distanceFocused = false }
-            }
-        }
+        .keyboardDoneButton(store.t("done"))
         .sheet(item: $logTarget) { p in
             LogSheet(prediction: p).presentationDetents([.medium])
         }

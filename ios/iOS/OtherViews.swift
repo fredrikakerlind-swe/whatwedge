@@ -235,12 +235,7 @@ struct RangeView: View {
             .padding(14)
         }
         .background(Theme.bg)
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button(store.t("done")) { inputFocused = false }
-            }
-        }
+        .keyboardDoneButton(store.t("done"))
     }
 
     private func add() {
