@@ -32,6 +32,14 @@ Kör `xcodegen` igen efter att filer lagts till eller tagits bort. `.xcodeproj` 
 - **Flytta från webbappen:** i webbappen, Bagen → Exportera. I iPhone-appen, kugghjulet ⚙︎ → Klistra in bag.
 - Väder från Open-Meteo (ingen nyckel), kompass via CoreLocation (geografisk nord).
 
+## TestFlight och Xcode Cloud
+
+- **Manuellt:** schemat **WhatWedge**, målet **Any iOS Device (arm64)**, **Product → Archive**, sedan **Distribute App**.
+- **Automatiskt:** Xcode Cloud bygger och skickar till TestFlight vid varje push. Projektfilen checkas inte in, så
+  `ci_scripts/ci_post_clone.sh` installerar XcodeGen och skapar projektet på Apples server. Xcode Cloud sätter
+  byggnumret själv.
+- Integritetspolicy (krävs för externa testare): https://fredrikakerlind-swe.github.io/whatwedge/privacy.html
+
 ## Om något strular
 
 - **Signering/iCloud:** med automatisk signering lägger Xcode till iCloud-förmågan på ditt app-id. Om Xcode klagar: välj targetet WhatWedge → Signing & Capabilities → + Capability → iCloud → bocka i *Key-value storage*.
