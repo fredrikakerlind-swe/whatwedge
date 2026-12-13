@@ -1,22 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 100 100">
-  <!-- Golfbag med stödben, enfärgad mall (färgas av flikraden). Inga masker: ficka och band är hål via evenodd. -->
-  <g transform="translate(4 0)">
-    <g transform="rotate(14 50 55)">
-      <g stroke="#000" stroke-width="5" stroke-linecap="round" fill="none">
-        <line x1="40" y1="30" x2="35" y2="11"/>
-        <line x1="50" y1="30" x2="50" y2="9"/>
-        <line x1="60" y1="30" x2="65" y2="12"/>
-      </g>
-      <ellipse cx="31" cy="10" rx="9" ry="6" fill="#000"/>
-      <path d="M44 4 h12 v6 h-12 z" fill="#000"/>
-      <path d="M62 6 l11 2 l-2 7 l-10 -1 z" fill="#000"/>
-      <path fill="#000" fill-rule="evenodd" d="M40 26 H60 A10 10 0 0 1 70 36 V82 A10 10 0 0 1 60 92 H40 A10 10 0 0 1 30 82 V36 A10 10 0 0 1 40 26 Z
-        M47 54 H57 A4 4 0 0 1 61 58 V74 A4 4 0 0 1 57 78 H47 A4 4 0 0 1 43 74 V58 A4 4 0 0 1 47 54 Z
-        M30 38 H70 V43 H30 Z"/>
-    </g>
-    <g stroke="#000" stroke-width="5" stroke-linecap="round">
-      <line x1="30" y1="52" x2="14" y2="96"/>
-      <line x1="36" y1="54" x2="26" y2="97"/>
-    </g>
+  <!-- Två korsade golfklubbor med boll, enfärgad mall (färgas av flikraden). -->
+  <g stroke="#000" stroke-width="7" stroke-linecap="round">
+    <line x1="20" y1="8" x2="70" y2="78"/>
+    <line x1="80" y1="8" x2="30" y2="78"/>
   </g>
+  <path d="M66 74 L84 80 Q90 84 84 90 L64 88 Z" fill="#000"/>
+  <path d="M34 74 L16 80 Q10 84 16 90 L36 88 Z" fill="#000"/>
+  <circle cx="50" cy="88" r="9" fill="#000"/>
 </svg>
