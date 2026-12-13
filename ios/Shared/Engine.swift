@@ -6,7 +6,10 @@ enum ModelConstants {
     static let altPer100m = 0.0065      // carry +0,65 % per 100 m höjd över havet
     static let headPerMs = 0.0224       // motvind: −2,24 % per m/s ≈ 1 % per mph (50°, full sving)
     static let tailPerMs = 0.0112       // medvind: +1,12 % per m/s ≈ 0,5 % per mph
-    static let loftPerDeg = 0.025       // varje grad loft över 50° gör vinden 2,5 % mer verksam
+    static let loftPerDeg = 0.04        // varje grad loft över 50° gör vinden 4 % mer verksam (hög wedge ballongerar)
+    static let strongFrom = 5.0         // motvind över 5 m/s slår hårdare …
+    static let strongPerMs = 0.05       // … +5 % effekt per m/s över gränsen
+    static let minWind = 0.5            // ett slag tappar som mest 50 % i motvind
     static let driftPerMs = 0.010       // sidvind: drift ≈ 1 % av carry per m/s
     static let rollTailPerMs = 0.06
     static let rollHeadPerMs = 0.05
@@ -66,8 +69,9 @@ struct Engine {
     func windFactor(loft: Double, swing: Swing) -> Double {
         let v = headMs
         let s = sensitivity(loft: loft, swing: swing)
-        if v > 0 { return max(0.6, 1 - ModelConstants.headPerMs * v * s) }
-        return 1 + ModelConstants.tailPerMs * (-v) * s
+        guard v > 0 else { return 1 + ModelConstants.tailPerMs * (-v) * s }
+        let strong = 1 + ModelConstants.strongPerMs * max(0, v - ModelConstants.strongFrom)
+        return max(ModelConstants.minWind, 1 - ModelConstants.headPerMs * v * s * strong)
     }
 
     func baseValue(_ w: Wedge, _ s: Swing) -> (value: Double, estimated: Bool)? {

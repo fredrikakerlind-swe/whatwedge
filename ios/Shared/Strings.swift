@@ -107,10 +107,11 @@ enum Strings {
         `carry = grund × temp × höjd × läge × vind`
         `temp = 1 + 0,0015 × (T − Tref)`
         `höjd = 1 + 0,0065 × (h − href) / 100`
-        `vind (mot) = 1 − 0,0224 × v × loftfaktor × svingfaktor`
+        `vind (mot) = 1 − 0,0224 × v × loftfaktor × svingfaktor × stark vind (min 0,5)`
         `vind (med) = 1 + 0,0112 × v × loftfaktor × svingfaktor`
-        `loftfaktor = 1 + 0,025 × (loft − 50)`
+        `loftfaktor = 1 + 0,04 × (loft − 50)`
         `svingfaktor: halv 0,65 · ¾ 0,8 · full 1,0`
+        `stark vind = 1 + 0,05 × (v − 5) över 5 m/s motvind, annars 1`
         `spelar som = avstånd + höjdskillnad`
 
         Tumregler för att göra rätt val snabbt, inte exakt fysik. Bagen och loggen synkas via iCloud mellan dina enheter.
@@ -213,10 +214,11 @@ enum Strings {
         `carry = base × temp × altitude × lie × wind`
         `temp = 1 + 0.0015 × (T − Tref)`
         `altitude = 1 + 0.0065 × (h − href) / 100 m`
-        `wind (into) = 1 − 0.0224 × v × loft factor × swing factor`
+        `wind (into) = 1 − 0.0224 × v × loft factor × swing factor × strong wind (min 0.5)`
         `wind (down) = 1 + 0.0112 × v × loft factor × swing factor`
-        `loft factor = 1 + 0.025 × (loft − 50)`
+        `loft factor = 1 + 0.04 × (loft − 50)`
         `swing factor: half 0.65 · ¾ 0.8 · full 1.0`
+        `strong wind = 1 + 0.05 × (v − 5) above 5 m/s headwind, else 1`
         `plays as = distance + elevation`
 
         Rules of thumb to make good decisions quickly, not exact physics. Your bag and log sync via iCloud between your devices.

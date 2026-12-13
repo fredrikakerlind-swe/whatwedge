@@ -1,5 +1,5 @@
 // Enkel offline-cache: appen fungerar även utan täckning på banan.
-const CACHE = 'whatwedge-v5';
+const CACHE = 'whatwedge-v6';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
