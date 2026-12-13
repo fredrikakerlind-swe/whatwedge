@@ -21,9 +21,9 @@ struct WatchMainView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             crown = store.data.cond.distance
-            crownFocused = true
+            focusCrown()
         }
-        .onChange(of: page) { _, p in if p == 0 { crownFocused = true } }
+        .onChange(of: page) { _, p in if p == 0 { focusCrown() } }
         .onChange(of: crown) { _, v in
             let d = v.rounded()
             if d != store.data.cond.distance { store.data.cond.distance = d; store.save() }
@@ -31,6 +31,15 @@ struct WatchMainView: View {
         .onChange(of: store.data.cond.distance) { _, v in if v != crown.rounded() { crown = v } }
         .onChange(of: store.data.cond.mode) { _, _ in store.save() }
         .sheet(item: $logTarget) { p in WatchLogView(prediction: p) }
+    }
+
+    /// Fokus sätts med en kort fördröjning – direkt i onAppear hinner vyn ibland inte bli fokuserbar.
+    private func focusCrown() {
+        crownFocused = true
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(350))
+            crownFocused = true
+        }
     }
 
     // MARK: Sida 1 – avstånd + bästa valen
