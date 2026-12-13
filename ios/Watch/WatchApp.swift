@@ -7,7 +7,7 @@ struct WhatWedgeWatchApp: App {
 
     var body: some Scene {
         WindowGroup {
-            NavigationStack { WatchMainView() }
+            WatchMainView()
                 .environmentObject(store)
                 .tint(Theme.accent)
         }

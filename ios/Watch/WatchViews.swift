@@ -12,19 +12,30 @@ struct WatchMainView: View {
     @FocusState private var crownFocused: Bool
 
     var body: some View {
+        // Varje sida har sin egen NavigationStack så att innehållet hamnar under klockan/knapparna
+        // i stället för bakom dem (en gemensam stack runt sid-TabView lägger titeln ovanpå innehållet).
         TabView(selection: $page) {
-            distancePage.tag(0)
-            morePage.tag(1)
+            NavigationStack {
+                distancePage
+                    .onAppear { focusCrown() }   // även när man kommer tillbaka från kompassen
+                    .toolbar {
+                        // Snabbväg varje hål: tryck, vänd dig mot flaggan, "Använd".
+                        ToolbarItem(placement: .topBarLeading) {
+                            NavigationLink { WatchCompassView() } label: {
+                                Image(systemName: "location.north.line.fill")
+                                    .foregroundStyle(.black)
+                            }
+                        }
+                    }
+            }
+            .tag(0)
+            NavigationStack {
+                morePage
+                    .navigationTitle(store.t("options"))
+            }
+            .tag(1)
         }
         .tabViewStyle(.page)
-        .navigationTitle("WhatWedge")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            // Snabbväg varje hål: tryck, vänd dig mot flaggan, "Använd".
-            ToolbarItem(placement: .topBarLeading) {
-                NavigationLink { WatchCompassView() } label: { Image(systemName: "location.north.line") }
-            }
-        }
         .onAppear {
             crown = store.data.cond.distance
             focusCrown()
